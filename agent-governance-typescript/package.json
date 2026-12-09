@@ -68,14 +68,17 @@
     "proxy-addr": "^2.0.7",
     "source-map-js": "^1.2.0",
     "@modelcontextprotocol/sdk": "^1.32.1",
-    "minimatch": "11.0.1",
+    "minimatch": "11.0.12",
+    "rimraf": {
+      "glob": "14.0.6"
+    },
     "test-exclude": {
       "minimatch": "3.1.5",
       "glob": {
         "minimatch": "3.1.5"
       }
     },
-    "@isaacs/nonrecursive-glob-match": "1.0.3",
+    "@isaacs/nonrecursive-glob-match": "1.1.0",
     "@istanbuljs/load-nyc-config": {
       "js-yaml": "4.3.2"
     }

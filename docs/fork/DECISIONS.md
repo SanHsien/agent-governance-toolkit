@@ -1302,3 +1302,8 @@ Docker 使用 `requirements.txt`，因此驗收依該檔案在 Windows Python 3.
 - Mastra：既有 provider-utils backport patch／`--check`、`npm run build`、`npm run lint` exit 0。`npm test` 首次 30 passed、1 failed，原因為 Git 的 GNU tar 將 C: 誤判為遠端主機。僅本次程序 PATH 優先使用 `C:/Windows/System32/tar.exe` 後，重跑 `npm test -- tests/pack-contract.test.ts` 1 passed、exit 0；合計 31 項均有通過證據，沒有改測試或系統設定。
 - `python tools/check_dependency_freshness.py --strict --output .venv/dependency-freshness-report.md` exit 0，四個直接開發依賴皆 OK；open Dependabot PR 查詢為空。未執行遠端 workflow。
 - Canonical gate：`pwsh -NoProfile -File tools/dev_check.ps1` exit 0（67 個工具測試、41 個 MCP 認證測試、150 個 MCP kernel 測試；compile、ruff 與 9 份 overlay 文件連結均通過）。此證據僅涵蓋 gate 列出的範圍。
+
+## 2026-12-09：Dependabot minimatch／glob 告警（#351–#354）
+
+三個 npm 套件（`agent-governance-typescript`、`agent-os/extensions/mcp-server`、`agent-os/extensions/copilot`，皆上游擁有的 manifest）的 `overrides`：`minimatch` 11.0.1 → 11.0.12（3 高）；`@isaacs/nonrecursive-glob-match` 釘版 1.0.3 → 1.1.0（minimatch 11.0.12 宣告 `^1.1.0`，舊釘版會讓依賴範圍不成立）；`agent-governance-typescript` 另加 `rimraf → glob 14.0.6`（#351，中；rimraf 6.1.3 原本帶 glob 13.0.6，只在 `clean` 腳本用）。上游同步這三份 `package.json` 時會衝突，以本條為準重做。
+驗證：三處 `npm ci`＋`build` 通過；typescript `npm test` 43 套件、712 項通過；copilot 3 套件、17 項通過；mcp-server 沒有測試檔（`--passWithNoTests`）。
