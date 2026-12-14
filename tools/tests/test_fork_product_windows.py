@@ -341,10 +341,11 @@ def test_hono_node_server_advisory_remediation_and_lock_integrity() -> None:
 def test_minimatch_advisory_remediation_leaves_no_vulnerable_lock_entry() -> None:
     # GHSA-g3hv-75wg-m249 / CVE-2026-118764: minimatch >= 7.0.0, < 11.0.1 is vulnerable.
     # Property: no minimatch entry anywhere in the lockfile (including nested copies pulled in
-    # by glob) may sit in the vulnerable range, and the root copy is the patched 11.0.1.
+    # by glob) may sit in the vulnerable range, and a root copy (when the lock has one) is patched.
     # minimatch 3.x is deliberately left alone for test-exclude: it calls require("minimatch")
     # as a function, which 11.x (an object export) breaks under `jest --coverage`.
-    # @isaacs/nonrecursive-glob-match is pinned to 1.0.3 to respect the seven-day cooling-off.
+    # @isaacs/nonrecursive-glob-match is pinned to 1.1.0: minimatch 11.0.12 declares ^1.1.0, and 1.1.0
+    # (published 2026-11-05) is well past the seven-day cooling-off (docs/fork/DECISIONS.md 2026-12-09).
     def parse_version(v: str) -> tuple[int, ...]:
         return tuple(int(x) for x in v.split("-")[0].split("."))
 
@@ -358,11 +359,13 @@ def test_minimatch_advisory_remediation_leaves_no_vulnerable_lock_entry() -> Non
         lock = json.loads((dir_path / "package-lock.json").read_text(encoding="utf-8"))
         overrides = pkg.get("overrides", {})
         assert any(key == "minimatch" or key.startswith("minimatch@") for key in overrides), f"Missing minimatch override in {rel_path}"
-        assert overrides.get("@isaacs/nonrecursive-glob-match") == "1.0.3", f"Missing cooling-off pin in {rel_path}"
+        assert overrides.get("@isaacs/nonrecursive-glob-match") == "1.1.0", f"Missing cooling-off pin in {rel_path}"
 
         packages = lock.get("packages", {})
-        assert packages["node_modules/minimatch"]["version"] == "11.0.1", f"Root minimatch is not 11.0.1 in {rel_path}"
-        assert packages["node_modules/@isaacs/nonrecursive-glob-match"]["version"] == "1.0.3", f"Unpinned nonrecursive-glob-match in {rel_path}"
+        root_minimatch = packages.get("node_modules/minimatch")
+        if root_minimatch is not None:
+            assert parse_version(root_minimatch["version"]) >= (11, 0, 1), f"Root minimatch is not patched in {rel_path}"
+        assert packages["node_modules/@isaacs/nonrecursive-glob-match"]["version"] == "1.1.0", f"Unpinned nonrecursive-glob-match in {rel_path}"
         for key, entry in packages.items():
             if key == "node_modules/minimatch" or key.endswith("/node_modules/minimatch"):
                 version = entry.get("version", "")
@@ -382,7 +385,7 @@ def test_minimatch_advisory_remediation_leaves_no_vulnerable_lock_entry() -> Non
     # `npm ci` failed with "Missing: minimatch@10.2.6 from lock file"). The TypeScript SDK therefore
     # uses a global pin plus an explicit test-exclude exemption, which both npm 10 and 11 resolve alike.
     ts_overrides = json.loads((ROOT / "agent-governance-typescript/package.json").read_text(encoding="utf-8"))["overrides"]
-    assert ts_overrides.get("minimatch") == "11.0.1"
+    assert parse_version(ts_overrides["minimatch"]) >= (11, 0, 1)
     assert ts_overrides.get("test-exclude", {}).get("minimatch") == "3.1.5"
 
 

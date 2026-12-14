@@ -1216,7 +1216,8 @@ class CMVKReviewCodeTool:
         "hash-selected subset of those issues that can differ between "
         "server runs, so `consensus` (the share of models that found no "
         "issue) is not a real agreement measure. Returns JSON with "
-        "`consensus`, `reviews`, `issues` (category, severity, issue, fix), "
+        "`consensus`, `reviews`, `issues` (every finding, not the per-model "
+        "subsets; category, severity, issue, fix), "
         "and a `recommendation` that lists up to five issues. `language` is "
         "only echoed back."
     )
@@ -1277,12 +1278,10 @@ class CMVKReviewCodeTool:
         passed_count = sum(1 for m in model_results if m["passed"])
         consensus = passed_count / len(models) if models else 1.0
         
-        # Build recommendations
-        all_issues = []
-        for m in model_results:
-            for issue in m.get("issues", []):
-                if issue not in all_issues:
-                    all_issues.append(issue)
+        # Build recommendations. Report every static finding: the per-model subsets above
+        # are salted by PYTHONHASHSEED, so their union could randomly drop a real finding
+        # (about 1 run in 27 for a single issue) and made the tests flaky.
+        all_issues = list(issues)
         
         recommendation = ""
         if all_issues:
