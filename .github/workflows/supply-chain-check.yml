@@ -1,42 +1,9 @@
 name: Supply Chain Check
 
 on:
-  pull_request:
-    paths:
-      # Manifest formats that declare runtime/build dependencies.
-      - '**/package.json'
-      - '**/package-lock.json'
-      - '**/npm-shrinkwrap.json'
-      - '**/Cargo.toml'
-      - '**/Cargo.lock'
-      - '**/pyproject.toml'
-      - '**/requirements*.txt'
-      - 'requirements*.txt'
-      - '**/setup.py'
-      - '**/setup.cfg'
-      - '**/Pipfile'
-      - '**/Pipfile.lock'
-      - '**/poetry.lock'
-      - '**/uv.lock'
-      - '**/*.csproj'
-      - '**/packages.config'
-      - '**/go.mod'
-      - '**/go.sum'
-      - '**/build.rs'
-      # Cargo source policy for the Rust workspaces.
-      - '**/deny.toml'
-      # If the scanner code itself changes, the trip-wire job must run.
-      - 'scripts/check_release_age.py'
-      - 'scripts/check_install_scripts.py'
-      - 'scripts/check_build_hooks.py'
-      - 'scripts/check_dependency_scorecard.py'
-      - 'scripts/_supply_chain_common.py'
-      - 'scripts/tests/test_check_release_age.py'
-      - 'scripts/tests/test_check_install_scripts.py'
-      - 'scripts/tests/test_check_build_hooks.py'
-      - 'scripts/tests/test_check_dependency_scorecard.py'
-      - 'scripts/tests/test_supply_chain_common.py'
-      - '.github/workflows/supply-chain-check.yml'
+  # Fork patch (docs/fork/DECISIONS.md 2026-12-18): upstream-only workflow; every job is guarded to
+  # microsoft/agent-governance-toolkit, so on this fork its events only created skipped runs. Manual only.
+  workflow_dispatch:
 
 permissions:
   contents: read

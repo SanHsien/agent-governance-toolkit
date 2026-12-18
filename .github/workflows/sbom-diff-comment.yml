@@ -21,9 +21,9 @@ name: SBOM Diff Comment
 #   - The diff script raises ValueError on malformed JSON; the workflow
 #     catches it and exits cleanly with a warning.
 on:
-  workflow_run:
-    workflows: ["SBOM Diff (PR)"]
-    types: [completed]
+  # Fork patch (docs/fork/DECISIONS.md 2026-12-18): upstream-only workflow; every job is guarded to
+  # microsoft/agent-governance-toolkit, so on this fork its events only created skipped runs. Manual only.
+  workflow_dispatch:
 
 permissions:
   contents: read

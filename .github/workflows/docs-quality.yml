@@ -12,14 +12,9 @@ name: Docs Quality
 # title, ownership, and review-date metadata.
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - '**/*.md'
-      - 'mkdocs.yml'
-      - 'scripts/docs/**'
-      - 'scripts/tests/test_docs_check_*.py'
-      - '.github/workflows/docs-quality.yml'
+  # Fork patch (docs/fork/DECISIONS.md 2026-12-18): upstream-only workflow; every job is guarded to
+  # microsoft/agent-governance-toolkit, so on this fork its events only created skipped runs. Manual only.
+  workflow_dispatch:
 
 permissions:
   contents: read

@@ -1,13 +1,9 @@
 name: OpenSSF Scorecard
 
 on:
-  push:
-    branches: [main]
-  schedule:
-    - cron: "15 7 * * 1"
-
-# Workflow-level permissions must be read-only for Scorecard verification.
-# Write permissions are scoped to the job level below.
+  # Fork patch (docs/fork/DECISIONS.md 2026-12-18): upstream-only workflow; every job is guarded to
+  # microsoft/agent-governance-toolkit, so on this fork its events only created skipped runs. Manual only.
+  workflow_dispatch:
 permissions: read-all
 
 jobs:

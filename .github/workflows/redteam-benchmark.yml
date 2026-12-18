@@ -1,17 +1,8 @@
 name: Red-team evidence benchmark
 
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/redteam-benchmark.yml'
-      - 'tests/redteam/benchmark/**'
-      - 'tests/redteam/test_benchmark_contract.py'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/redteam-benchmark.yml'
-      - 'tests/redteam/benchmark/**'
-      - 'tests/redteam/test_benchmark_contract.py'
+  # Fork patch (docs/fork/DECISIONS.md 2026-12-18): upstream-only workflow; every job is guarded to
+  # microsoft/agent-governance-toolkit, so on this fork its events only created skipped runs. Manual only.
   workflow_dispatch:
 
 permissions:

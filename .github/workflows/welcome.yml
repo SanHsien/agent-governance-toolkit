@@ -1,11 +1,9 @@
 # Copyright (c) Microsoft Corporation. Licensed under the MIT License.
 name: Welcome New Contributors
 on:
-  pull_request_target:
-    types: [opened]
-  issues:
-    types: [opened]
-# SECURITY: least-privileged default. Write scopes are granted per-job below.
+  # Fork patch (docs/fork/DECISIONS.md 2026-12-18): upstream-only workflow; every job is guarded to
+  # microsoft/agent-governance-toolkit, so on this fork its events only created skipped runs. Manual only.
+  workflow_dispatch:
 permissions:
   contents: read
 # SECURITY: pull_request_target runs in BASE context. Never checkout PR head ref.

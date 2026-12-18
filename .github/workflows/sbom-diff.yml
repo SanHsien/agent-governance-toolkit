@@ -10,27 +10,9 @@ name: SBOM Diff (PR)
 # trusted companion workflow `sbom-diff-comment.yml`, which runs in the base
 # repo context via `workflow_run`.
 on:
-  pull_request:
-    paths:
-      - "**/package.json"
-      - "**/package-lock.json"
-      - "**/pnpm-lock.yaml"
-      - "**/yarn.lock"
-      - "**/pyproject.toml"
-      - "**/requirements*.txt"
-      - "**/poetry.lock"
-      - "**/Cargo.toml"
-      - "**/Cargo.lock"
-      - "**/go.mod"
-      - "**/go.sum"
-      - "**/*.csproj"
-      - "**/packages.lock.json"
-      - "scripts/diff_sbom.py"
-      - ".github/workflows/sbom-diff.yml"
-      - ".github/workflows/sbom-diff-comment.yml"
-
-# Workflow-level least privilege. Nothing in this file ever needs write scopes
-# because comment posting lives in the trusted companion workflow.
+  # Fork patch (docs/fork/DECISIONS.md 2026-12-18): upstream-only workflow; every job is guarded to
+  # microsoft/agent-governance-toolkit, so on this fork its events only created skipped runs. Manual only.
+  workflow_dispatch:
 permissions:
   contents: read
 

@@ -2,10 +2,9 @@
 name: v4 Removal Ratchet
 
 on:
-  pull_request:
-    branches: [main]
-  push:
-    branches: [main]
+  # Fork patch (docs/fork/DECISIONS.md 2026-12-18): upstream-only workflow; every job is guarded to
+  # microsoft/agent-governance-toolkit, so on this fork its events only created skipped runs. Manual only.
+  workflow_dispatch:
 
 permissions:
   contents: read

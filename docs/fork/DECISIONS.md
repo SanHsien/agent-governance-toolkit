@@ -1307,3 +1307,23 @@ Docker 使用 `requirements.txt`，因此驗收依該檔案在 Windows Python 3.
 
 三個 npm 套件（`agent-governance-typescript`、`agent-os/extensions/mcp-server`、`agent-os/extensions/copilot`，皆上游擁有的 manifest）的 `overrides`：`minimatch` 11.0.1 → 11.0.12（3 高）；`@isaacs/nonrecursive-glob-match` 釘版 1.0.3 → 1.1.0（minimatch 11.0.12 宣告 `^1.1.0`，舊釘版會讓依賴範圍不成立）；`agent-governance-typescript` 另加 `rimraf → glob 14.0.6`（#351，中；rimraf 6.1.3 原本帶 glob 13.0.6，只在 `clean` 腳本用）。上游同步這三份 `package.json` 時會衝突，以本條為準重做。
 驗證：三處 `npm ci`＋`build` 通過；typescript `npm test` 43 套件、712 項通過；copilot 3 套件、17 項通過；mcp-server 沒有測試檔（`--passWithNoTests`）。
+
+## 2026-12-18：Actions 再次被停權；上游 workflow 改成只能手動觸發
+
+**背景**：12-18 09:43 FleetActionsCheck 發現 Actions 頁再次出現「scale of GitHub Actions usage」橫幅。
+11-21 用 `gh workflow disable` 停用的 42 支上游 workflow，此時 API 全部又是 `active`。推論是維護者在
+Actions 頁按 Enable 時一併重新啟用了它們（未證實）。12-04～12-18 共 308 個 run，加權耗時約 120 分鐘，
+幾乎全是 `fork-product-windows.yml`；其餘約 290 個是有 guard 的上游 workflow 產生的 skipped 或
+`startup_failure` run。
+
+**決定**：不再靠 API 停用，改檔案。42 支有 `if: github.repository == 'microsoft/agent-governance-toolkit'`
+guard 的 workflow，`on:` 只留 `workflow_dispatch`（原本就有 dispatch inputs 的保留 inputs），每支加
+fork patch 註解指回本節；job 層 guard 不動。這樣按 Enable 也不會讓它們再產生 run。fork 自己的
+`fork-maintenance.yml`、`fork-product-windows.yml`、`upstream-check.yml`、`dependency-freshness.yml` 不變。
+必要檢查只有 `fork gate (windows-latest)`，屬於 `fork-product-windows.yml`，不受影響。
+
+**還原**：同步上游時這 42 支的 `on:` 區塊會衝突，取上游版本即可恢復原觸發；要在 fork 上真的跑某支，
+同時移除 guard 與本 patch。
+
+**何時重新檢視**：(1) 同步上游帶進新的 workflow 時，新檔同樣只留 `workflow_dispatch`；(2) 重新啟用後
+兩週內若再被停權，代表條件不在 run 數，下一步看 `fork-product-windows.yml` 的 Windows 用量。

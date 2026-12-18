@@ -1,40 +1,8 @@
 name: E2E Python
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "agent-governance-python/agent-governance-toolkit-core/**"
-      - "agent-governance-python/agent-os/**"
-      - "policy-engine/sdk/python/**"
-      - "policy-engine/core/**"
-      - "policy-engine/Cargo.toml"
-      - "policy-engine/Cargo.lock"
-      - "tests/e2e_python/**"
-      - ".github/actions/**"
-      - ".github/workflows/**"
-      - "!agent-governance-python/agent-governance-toolkit-core/**/*.md"
-      - "!agent-governance-python/agent-governance-toolkit-core/**/docs/**"
-      - "!agent-governance-python/agent-os/**/*.md"
-      - "!agent-governance-python/agent-os/**/docs/**"
-      - "!tests/e2e_python/**/*.md"
-  pull_request:
-    paths:
-      - "agent-governance-python/agent-governance-toolkit-core/**"
-      - "agent-governance-python/agent-os/**"
-      - "policy-engine/sdk/python/**"
-      - "policy-engine/core/**"
-      - "policy-engine/Cargo.toml"
-      - "policy-engine/Cargo.lock"
-      - "tests/e2e_python/**"
-      - ".github/actions/**"
-      - ".github/workflows/**"
-      - "!agent-governance-python/agent-governance-toolkit-core/**/*.md"
-      - "!agent-governance-python/agent-governance-toolkit-core/**/docs/**"
-      - "!agent-governance-python/agent-os/**/*.md"
-      - "!agent-governance-python/agent-os/**/docs/**"
-      - "!tests/e2e_python/**/*.md"
+  # Fork patch (docs/fork/DECISIONS.md 2026-12-18): upstream-only workflow; every job is guarded to
+  # microsoft/agent-governance-toolkit, so on this fork its events only created skipped runs. Manual only.
   workflow_dispatch: {}
 
 concurrency:

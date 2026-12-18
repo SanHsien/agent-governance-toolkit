@@ -13,18 +13,9 @@ name: ClusterFuzzLite
 # pattern (Dependabot's commit-SHA mode handles this automatically).
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'agent-governance-python/*/src/**'
-      - 'agent-governance-python/fuzz/**'
-  pull_request:
-    branches: [main]
-    paths:
-      - 'agent-governance-python/*/src/**'
-      - 'agent-governance-python/fuzz/**'
-  schedule:
-    - cron: "0 6 * * 0"  # Weekly batch fuzzing
+  # Fork patch (docs/fork/DECISIONS.md 2026-12-18): upstream-only workflow; every job is guarded to
+  # microsoft/agent-governance-toolkit, so on this fork its events only created skipped runs. Manual only.
+  workflow_dispatch:
 
 permissions:
   contents: read
