@@ -1327,3 +1327,10 @@ fork patch 註解指回本節；job 層 guard 不動。這樣按 Enable 也不�
 
 **何時重新檢視**：(1) 同步上游帶進新的 workflow 時，新檔同樣只留 `workflow_dispatch`；(2) 重新啟用後
 兩週內若再被停權，代表條件不在 run 數，下一步看 `fork-product-windows.yml` 的 Windows 用量。
+
+## 2026-12-18：mastra-agentmesh 以 override 修 vite 嚴重告警（取代 Dependabot #68）
+
+Dependabot #68（vite 8.3.5 → 8.4.4）產生的 lockfile 與 package.json 不同步，`npm ci` 失敗。改在
+`mastra-agentmesh/package.json` 加 `"vite": "^8.3.7"` override 重建 lockfile（實裝 8.4.4），
+依 `fork-product-windows.yml` 的 mastra 步驟在 Node 22 跑過：`npm ci`、補丁檢查、build、lint、31 項測試。
+同告警的 mcp-server 已由 #67 合併。
