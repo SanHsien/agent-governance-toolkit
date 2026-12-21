@@ -1334,3 +1334,10 @@ Dependabot #68（vite 8.3.5 → 8.4.4）產生的 lockfile 與 package.json 不�
 `mastra-agentmesh/package.json` 加 `"vite": "^8.3.7"` override 重建 lockfile（實裝 8.4.4），
 依 `fork-product-windows.yml` 的 mastra 步驟在 Node 22 跑過：`npm ci`、補丁檢查、build、lint、31 項測試。
 同告警的 mcp-server 已由 #67 合併。
+
+## 2026-12-21：copilot-governance、mcp-proxy 以 override 修 vite 嚴重告警
+
+延續 2026-12-18 mastra 一節。兩個套件加 `"vite": "^8.3.7"` override（實裝 8.4.4）。Node 22 內建的 npm 10.9.2
+重解 lockfile 時拋 `Cannot read properties of null (reading 'edgesOut')`，改用 `npx npm@11 install --ignore-scripts`
+產生 lockfile；之後 Node 22 自己的 `npm ci --ignore-scripts` 可正常安裝。驗證：copilot-governance 49 項、mcp-proxy
+11 項測試通過，vite 不再出現在 `npm audit`。mcp-proxy 剩下的 glob 中度告警沿用 2026-12-09 的延後決定。
