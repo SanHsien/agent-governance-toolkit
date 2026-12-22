@@ -32,6 +32,7 @@ Example:
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import uuid
 from dataclasses import dataclass, field
@@ -39,7 +40,30 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Dict, List, Optional, Awaitable, Tuple
 from enum import Enum
 
+from agentmesh.integrations.mcp.server_identity import (
+    DiscoveryConfig,
+    ServerVerificationResult,
+    verify_server,
+)
+from agentmesh.integrations.request_auth import InMemoryReplayCache
+
 logger = logging.getLogger(__name__)
+
+
+def _safe_host_label(server_url: str) -> str:
+    """Return a log-safe identifier for ``server_url``.
+
+    Only the parsed hostname is ever returned — never userinfo,
+    credentials, ports, or paths — so connection warnings and errors
+    cannot leak secrets even when the configured URL embeds them.
+    """
+    from urllib.parse import urlparse
+
+    try:
+        host = urlparse(server_url).hostname or ""
+    except (ValueError, TypeError):
+        return "unparseable-server-url"
+    return host.lower() or "unparseable-server-url"
 
 
 def _verified_peer(result: Any, expected_did: str) -> Optional[Tuple[int, Tuple[str, ...]]]:
@@ -70,11 +94,12 @@ def _verified_peer(result: Any, expected_did: str) -> Optional[Tuple[int, Tuple[
 class _ConnectionBinding:
     """What a ``connect()`` verified: the server DID and the bridge used.
 
-    A connection is valid only while ``trust_bridge`` is still that bridge.
-    ``server_did`` is ``None`` for an unverified (no-bridge) connection.
+    A connection is valid only while both trust anchors remain unchanged.
+    ``server_did`` is ``None`` for an unverified (no trust anchor) connection.
     """
     server_did: Optional[str]
     bridge: Any
+    registry: Any
 
 
 @dataclass(frozen=True, eq=False)
@@ -562,9 +587,19 @@ class TrustGatedMCPClient:
         self,
         identity: Any,  # AgentIdentity
         trust_bridge: Any = None,  # TrustBridge
+        registry: Any = None,  # IdentityRegistry
+        discovery_config: Optional[DiscoveryConfig] = None,
+        http_transport: Any = None,  # httpx.AsyncBaseTransport (tests/injection)
+        replay_cache: Any = None,  # InMemoryReplayCache (challenge nonces)
     ):
         self.identity = identity
         self.trust_bridge = trust_bridge
+        self.registry = registry
+        self.discovery_config = discovery_config or DiscoveryConfig()
+        self.http_transport = http_transport
+        # One cache per client so challenge nonces stay single-use across
+        # every verification this client performs.
+        self.replay_cache = replay_cache or InMemoryReplayCache()
         self._connected_servers: set[str] = set()
         # Verified DID and bridge behind each entry of _connected_servers.
         self._connection_bindings: Dict[str, _ConnectionBinding] = {}
@@ -581,86 +616,159 @@ class TrustGatedMCPClient:
             server_url not in self._connected_servers
             or binding is None
             or binding.bridge is not self.trust_bridge
+            or binding.registry is not self.registry
         ):
             self._revoke_connection(server_url)
             return False
         return True
 
+    def _client_did(self) -> str:
+        """Return this client's DID string for challenge audiences."""
+        did = getattr(self.identity, "did", "")
+        return str(did) if did else ""
+
+    async def verify_server_identity(self, server_url: str) -> ServerVerificationResult:
+        """Run Phase 1 server verification for ``server_url``.
+
+        Fetches ``/.well-known/agent.json``, binds the document to the
+        configured :class:`IdentityRegistry`, and verifies possession via
+        the document signature plus the interactive challenge against the
+        document's advertised same-origin HTTPS challenge endpoint. A
+        challenge endpoint is mandatory: without endpoint proof the
+        pipeline fails closed with ``no-endpoint-proof``. Requires a
+        registry; without one there is no trust anchor to verify against,
+        which fails closed. The whole pipeline runs under
+        ``discovery_config.total_deadline_seconds``; exceeding it fails
+        closed with ``deadline-exceeded``.
+        """
+        if self.registry is None:
+            return ServerVerificationResult(False, None, "no-registry-configured")
+        try:
+            return await asyncio.wait_for(
+                verify_server(
+                    server_url,
+                    self.registry,
+                    self._client_did(),
+                    self.discovery_config,
+                    self.replay_cache,
+                    self.http_transport,
+                ),
+                self.discovery_config.total_deadline_seconds,
+            )
+        except asyncio.TimeoutError:
+            logger.warning(
+                "Server %s verification exceeded its deadline",
+                _safe_host_label(server_url),
+            )
+            return ServerVerificationResult(False, None, "deadline-exceeded")
+        except Exception as exc:  # noqa: BLE001 — unexpected errors fail closed
+            # Log only the error type: messages may echo URLs or bodies.
+            logger.warning(
+                "Server %s verification errored with %s",
+                _safe_host_label(server_url),
+                type(exc).__name__,
+            )
+            return ServerVerificationResult(False, None, "verification-error")
+
     async def connect(self, server_url: str) -> bool:
         """Connect to MCP server with trust verification.
 
-        Fork behavior, differs from upstream until upstream PR #4529 lands:
-        when a ``trust_bridge`` is configured and no server DID can be
-        discovered, ``connect`` returns ``False``. ``_discover_server_did``
-        is still a stub that returns ``None``, so before #4529 is merged
-        a client with a ``trust_bridge`` cannot connect to any server.
-        Without a ``trust_bridge`` the client connects unverified, as before.
-
-        Any earlier connected state for ``server_url`` is revoked before
-        verification starts, so a failed or erroring re-connect can never
-        leave a stale "connected" entry behind. A successful connection is
-        bound to the verified server DID and to the bridge that verified it.
+        Fail-closed when trust material is configured: with a registry,
+        the server must pass full identity verification; with only a
+        trust bridge, the discovered DID must verify through the bridge
+        (a missing DID fails closed). With neither configured there is no
+        trust anchor to enforce, so the connection is recorded as before.
         """
         self._revoke_connection(server_url)
-        bridge = self.trust_bridge
+        bridge, registry = self.trust_bridge, self.registry
 
-        # V18: Validate server URL scheme
+        # Reject embedded credentials before anything else — including
+        # before any logging — so usernames and passwords can never reach
+        # logs, errors, discovery, or the network.
         from urllib.parse import urlparse
-        parsed = urlparse(server_url)
-        if parsed.scheme not in ("http", "https", "ws", "wss"):
-            logger.warning("Rejected server URL with invalid scheme: %s", server_url)
+        try:
+            parsed = urlparse(server_url)
+            has_userinfo = bool(parsed.username or parsed.password)
+            host = (parsed.hostname or "").lower()
+        except (ValueError, TypeError):
+            logger.warning("Rejected malformed server URL")
             return False
-        if not parsed.hostname:
-            logger.warning("Rejected server URL with missing host: %s", server_url)
+        if has_userinfo:
+            logger.warning(
+                "Rejected server URL with embedded credentials: %s",
+                _safe_host_label(server_url),
+            )
+            return False
+        # V18: Validate server URL scheme
+        if parsed.scheme not in ("http", "https", "ws", "wss"):
+            logger.warning(
+                "Rejected server URL with invalid scheme: %s",
+                _safe_host_label(server_url),
+            )
+            return False
+        if not host:
+            logger.warning(
+                "Rejected server URL with missing host: %s",
+                _safe_host_label(server_url),
+            )
             return False
         # Block common internal/loopback targets
         _blocked_hosts = {"localhost", "127.0.0.1", "::1", "0.0.0.0", "169.254.169.254"}  # noqa: S104 — intentional: server bind-all for container deployment
-        if parsed.hostname.lower() in _blocked_hosts:
-            logger.warning("Rejected internal/loopback server URL: %s", server_url)
+        if host in _blocked_hosts:
+            logger.warning(
+                "Rejected internal/loopback server URL: %s",
+                _safe_host_label(server_url),
+            )
             return False
 
-        # Verify server identity if a TrustBridge is configured. Presence is
-        # ``is not None``: a bridge object may be falsey (empty registry).
         server_did: Optional[str] = None
-        if bridge is not None:
+        if registry is not None:
+            result = await self.verify_server_identity(server_url)
+            if result.verified is not True or not result.did:
+                return False
+            server_did = result.did
+        elif bridge is not None:
             try:
-                # Extract server DID from URL or discovery
-                server_did = await self._discover_server_did(server_url)
+                server_did = await asyncio.wait_for(
+                    self._discover_server_did(server_url),
+                    self.discovery_config.total_deadline_seconds,
+                )
                 if not server_did:
-                    # Fork mitigation for upstream issue #4528: fail closed
-                    # when the server identity cannot be established.
-                    logger.warning(
-                        "Server %s identity could not be discovered; refusing to "
-                        "connect because a trust bridge is configured",
-                        server_url,
-                    )
                     return False
-                result = await bridge.verify_peer(server_did)
+                peer = await bridge.verify_peer(server_did)
             except Exception as exc:
-                logger.warning(
-                    "Server %s verification errored with %s; refusing to connect",
-                    server_url, type(exc).__name__,
-                )
+                logger.warning("Verification failed for %s: %s",
+                               _safe_host_label(server_url), type(exc).__name__)
                 return False
-            if _verified_peer(result, server_did) is None:
-                logger.warning(f"Server {server_url} failed trust verification")
-                return False
-            if bridge is not self.trust_bridge:
-                logger.warning(
-                    "Server %s: trust bridge changed during verification; "
-                    "refusing to connect", server_url,
-                )
+            if _verified_peer(peer, server_did) is None:
                 return False
 
+        if bridge is not self.trust_bridge or registry is not self.registry:
+            return False
         self._connected_servers.add(server_url)
-        self._connection_bindings[server_url] = _ConnectionBinding(server_did, bridge)
-        logger.info(f"Connected to MCP server: {server_url}")
+        self._connection_bindings[server_url] = _ConnectionBinding(server_did, bridge, registry)
         return True
 
     async def _discover_server_did(self, server_url: str) -> Optional[str]:
-        """Discover server DID from /.well-known/agent.json"""
-        # In real implementation, fetch agent.json and extract DID
-        return None
+        """Discover the server DID from ``/.well-known/agent.json``.
+
+        Returns the DID only when the fetched document parses; otherwise
+        ``None``. Signature and registry checks happen in
+        :meth:`verify_server_identity` — discovery alone authenticates
+        nothing.
+        """
+        from agentmesh.integrations.mcp.server_identity import (
+            afetch_server_document,
+            parse_server_document,
+        )
+
+        raw = await afetch_server_document(
+            server_url, self.discovery_config, self.http_transport
+        )
+        if raw is None:
+            return None
+        document = parse_server_document(raw)
+        return document.did if document else None
 
     async def invoke(
         self,

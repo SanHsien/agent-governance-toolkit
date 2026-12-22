@@ -30,7 +30,7 @@
 | `docker-compose.yml` | dashboard 埠綁 `127.0.0.1:8501` |
 | `examples/demos/openclaw-governed/docker-compose.yaml` | sidecar 埠綁 `127.0.0.1:8081` |
 | `docs/fork/` | Windows 開發、上游審查、裁決、本線 changelog |
-| `agent-governance-python/agent-mesh/src/agentmesh/integrations/mcp/__init__.py` | 失敗關閉的 MCP 身分驗證（上游為放行或信任自報值）。client：設了 `trust_bridge` 卻發現不到伺服器 DID 時 `connect` 回傳 `False`，`connect` 先撤銷舊連線並把連線綁定已驗證 DID 與 bridge；上游 #4529 合併前，接上 `trust_bridge` 將連不上任何伺服器。server：`verify_client` 以 `HandshakeResult.verified is True` 判斷、移除 card 分數 fallback，`invoke_tool` 只對已驗證的 DID 執行並用驗證結果的分數／capability，強制 `require_human_sponsor`（新增選用 `identity_registry`）。見 `docs/fork/DECISIONS.md` 2026-11-10 與 2026-11-11（獨立覆核發現 B1–B5） |
+| `agent-governance-python/agent-mesh/src/agentmesh/integrations/mcp/__init__.py` | MCP server 只接受已驗證的授權與 sponsor，拒絕自報分數。client 在重連前撤銷舊授權，以 _verified_peer 嚴格核對 bridge 結果及 DID，並將連線綁定到原 bridge 與 registry，任一被替換就失效。 |
 | `.github/copilot-instructions.md` | 架構與建置指令段改成 repo 實際結構（上游仍寫不存在的 `packages/`、root `pyproject.toml`、`requirements/docs.txt`，Rust crate 名也與同檔已註冊清單矛盾）。見 `docs/fork/DECISIONS.md` 2026-11-22 |
 | `agent-governance-python/agent-os/modules/mcp-kernel-server/src/mcp_kernel_server/{server,tools}.py` | `governed_agent` prompt 移除與實際註冊工具不符的手寫工具清單；8 個 MCP tool description 改寫成依實作的契約（含哪些是模擬結果、哪些狀態只存在記憶體）。2026-11-22 只改字串；2026-11-23 起會做判定或改狀態的工具寫 audit log（上游 `log_entry` 沒有呼叫端），`audit://` 資源讀同一份 log，`allowed_total` 只數 `allowed`。見 `docs/fork/DECISIONS.md` 2026-11-22、2026-11-23 |
 
