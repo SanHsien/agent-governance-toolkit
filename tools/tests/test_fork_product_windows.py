@@ -412,15 +412,14 @@ def test_follow_redirects_advisory_remediation_leaves_no_vulnerable_lock_entry()
 
 
 def test_pypdf_advisory_remediation_pins_patched_release_in_every_caas_manifest() -> None:
-    # GHSA-x3rh-gjgm-fmqc and six sibling pypdf advisories (published 2026-10-30): everything below
-    # 6.21.4 is affected. The caas image installs requirements.txt; requirements.lock is the
+    # Every 6.x release is affected by the December 2026 pypdf advisories; 7.2.0 is the first fix. The caas image installs requirements.txt; requirements.lock is the
     # hash-pinned copy and must not lag behind it, and pyproject must still admit the pin.
     caas = ROOT / "agent-governance-python/agent-os/modules/caas"
     txt = (caas / "requirements.txt").read_text(encoding="utf-8")
     pinned = re.search(r"^pypdf==(\d+)\.(\d+)\.(\d+)\b", txt, re.MULTILINE)
     assert pinned is not None, "caas requirements.txt must pin pypdf exactly"
     version = tuple(int(x) for x in pinned.groups())
-    assert (6, 21, 4) <= version < (7, 0, 0), f"pypdf {version} is vulnerable or crosses the <7.0 cap in pyproject"
+    assert (7, 2, 0) <= version < (8, 0, 0), f"pypdf {version} is vulnerable or crosses the <8.0 cap in pyproject"
 
     lock = (caas / "requirements.lock").read_text(encoding="utf-8")
     locked = re.search(r"^pypdf==(\S+) \\\n((?:\s+--hash=sha256:[0-9a-f]{64}(?: \\)?\n?)+)", lock, re.MULTILINE)
@@ -429,7 +428,7 @@ def test_pypdf_advisory_remediation_pins_patched_release_in_every_caas_manifest(
     assert len(re.findall(r"--hash=sha256:", locked.group(2))) >= 2, "pypdf needs wheel and sdist hashes"
 
     pyproject = (caas / "pyproject.toml").read_text(encoding="utf-8")
-    assert re.search(r'"pypdf>=[\d.]+,<7\.0"', pyproject), "pyproject pypdf range changed; re-check the pin"
+    assert re.search(r'"pypdf>=7\.2\.0,<8\.0"', pyproject), "pyproject pypdf range changed; re-check the pin"
 
 
 def test_cedar_policy_advisory_remediation_leaves_no_vulnerable_cargo_lock() -> None:

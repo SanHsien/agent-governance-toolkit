@@ -1668,3 +1668,10 @@ Dependabot #68（vite 8.3.5 → 8.4.4）產生的 lockfile 與 package.json 不�
 | `19a1a5b7` | 1（1） | 8 | `agent-governance-python/agent-mesh/packages/mcp-proxy/package-lock.json` | `5a4e22f74b` |
 | `b9a7b08e` | 135（130） | 614 | `.github/copilot-instructions.md` | `a81863a424` |
 | `bc83c555` | 8（8） | 420 | `docs/tutorials/55-agent-control-specification.md` | `8c7efc1289` |
+
+## 2026-12-25 套件告警：pypdf、axios、hono
+
+- `caas` 的 `pypdf` 由 6.21.4 升到 7.4.2（`pyproject.toml` 範圍改為 `>=7.2.0,<8.0`，鎖定檔換上新雜湊）。6.x 沒有 GHSA-vxwm-8m4v-3m2w 的修正版。`caas` 只用到 `PdfReader` 與 `extract_text()`，以 7.4.2 實際解析一份 PDF 通過；`caas` 要求 Python 3.11 以上，符合 7.x 的需求。取代 PR 71。
+- `agent-os-vscode` 的 `axios` 由 1.20.0 升到 1.22.0。1.23.0 發布才三天，先不採用。
+- `mcp-server`、`mastra-agentmesh`、`policy-engine/sdk/node` 的鎖定檔更新 `hono`。
+- 重新評估：`pypdf` 出 8.x，或上游改動這些宣告時。

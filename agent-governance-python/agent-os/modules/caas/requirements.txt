@@ -1,7 +1,7 @@
 fastapi==0.115.0
 uvicorn[standard]==0.27.0
 pydantic==2.10.3
-pypdf==6.21.4  # CVE fix: all DoS/infinite-loop vulnerabilities (GHSA-5849-834g-hvw5 and earlier)
+pypdf==7.4.2  # CVE fix: every advisory fixed up to 7.2.0; 6.x gets no further fixes
 beautifulsoup4==4.12.2
 lxml==6.1.0
 python-multipart==0.0.32
