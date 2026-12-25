@@ -1675,3 +1675,12 @@ Dependabot #68（vite 8.3.5 → 8.4.4）產生的 lockfile 與 package.json 不�
 - `agent-os-vscode` 的 `axios` 由 1.20.0 升到 1.22.0。1.23.0 發布才三天，先不採用。
 - `mcp-server`、`mastra-agentmesh`、`policy-engine/sdk/node` 的鎖定檔更新 `hono`。
 - 重新評估：`pypdf` 出 8.x，或上游改動這些宣告時。
+
+## 2026-12-26 上游增量：3 個 commit、PR #4778–#4790、issue #4782–#4787
+
+- **PR #4783（未合併）例外移植**，對應 issue #4782：`PolicyEngine.evaluate` 遇到 Cedar 評估器出錯時會跳過它，改用 `default_action`；預設允許的 YAML 政策因此放行 Cedar 明文禁止的動作。沒裝 `cedarpy` 也沒有 `cedar` CLI 時，每次呼叫都會發生。屬於政策失效放行，不等上游合併；改成拒絕並寫出原因，與 Rego 分支一致。上游若以別的方式修正，改收上游版本。
+- commit `1686cd3`、`7fccba7`、`fff735d`（axios、hono 升版，#4779–#4781）與 PR #4778（pypdf）、#4790（axios）：已涵蓋，本 fork 2026-12-25 已升到相同或更新的版本。
+- PR #4789（`Retry-After` 改整數秒）：延後，等上游合併。PR #4784（一次改六件不相關的事、加自動改版 workflow）：不採用。
+- PR #4788 與 issue #4787（歐盟 AI 法案條號）：文件，等上游合併。issue #4786：功能提案。
+
+水位：commit `fff735d1c5ca1b9e8d6b954ff909466e76980f53`；PR `#4790`；issue `#4787`。
