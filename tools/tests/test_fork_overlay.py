@@ -19,6 +19,7 @@ UNGATED_WORKFLOWS = {
     "upstream-check.yml",
     "dependency-freshness.yml",
     "fork-product-windows.yml",
+    "fork-codeql.yml",
 }
 
 

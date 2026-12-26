@@ -1684,3 +1684,10 @@ Dependabot #68（vite 8.3.5 → 8.4.4）產生的 lockfile 與 package.json 不�
 - PR #4788 與 issue #4787（歐盟 AI 法案條號）：文件，等上游合併。issue #4786：功能提案。
 
 水位：commit `fff735d1c5ca1b9e8d6b954ff909466e76980f53`；PR `#4790`；issue `#4787`。
+
+## 2026-12-26 補上本 fork 自己的程式碼掃描
+
+- **問題**：上游的 `codeql.yml` 只在上游 repo 執行，本 fork 停用它之後沒有替代，掃描結果一直是「沒有分析」。沒有警示不代表沒有問題。
+- **決定**：新增 `fork-codeql.yml`，每週日掃 Python、JavaScript／TypeScript 與 GitHub Actions，也可手動執行。不綁推送，控制 Actions 用量。
+- **不掃**：測試檔（只在開發時執行）；C#、Go、Rust 本 fork 沒有自己的改動，先不加。
+- **重新評估**：本 fork 開始改 C#、Go 或 Rust，或每週掃描耗時明顯增加時。
