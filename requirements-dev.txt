@@ -6,3 +6,9 @@ ruff>=0.17.6
 pyyaml>=6
 # mcp-kernel-server 的測試（本 fork 分歧：工具寫 audit log）全是 async 測試。
 pytest-asyncio>=1
+# iatp 的飛行紀錄器測試（本 fork 分歧：追蹤編號不能決定檔案路徑）。匯入 iatp 需要以下套件。
+fastapi>=0.115
+httpx>=0.27
+pydantic>=2.5.3
+python-dateutil>=2.8.2
+cryptography>=42

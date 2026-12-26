@@ -1691,3 +1691,10 @@ Dependabot #68（vite 8.3.5 → 8.4.4）產生的 lockfile 與 package.json 不�
 - **決定**：新增 `fork-codeql.yml`，每週日掃 Python、JavaScript／TypeScript 與 GitHub Actions，也可手動執行。不綁推送，控制 Actions 用量。
 - **不掃**：測試檔（只在開發時執行）；C#、Go、Rust 本 fork 沒有自己的改動，先不加。
 - **重新評估**：本 fork 開始改 C#、Go 或 Rust，或每週掃描耗時明顯增加時。
+
+### 第一次掃描的 6 筆結果
+
+- **修正 3 筆（`iatp/telemetry`）**：請求標頭 `X-Agent-Trace-ID` 直接變成日誌檔名，傳入 `../` 就能把紀錄寫到日誌資料夾外，也能讀到外面的 `.jsonl`。現在一般編號照舊；其他編號改用雜湊當檔名，仍會留下紀錄，不會因為編號怪異就跳過稽核。上游到 2026-12-26 還沒修；上游修正後改用上游版本。
+- **誤報 `audit.ts`**：SHA-256 用來串接稽核紀錄，不是存密碼，上游原始碼也已註明。
+- **誤報 `policy-validator.ts`**：只檢查規則能不能編譯，沒有拿來比對文字。
+- **接受 `prompt_injection.py`**：樣式來自內建清單與管理者的設定檔，不是來自受檢查的文字。

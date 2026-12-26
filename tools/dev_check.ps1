@@ -66,4 +66,12 @@ Invoke-PythonStep -Label "Pytest (fork-divergent mcp-kernel-server)" -Arguments 
     "-q", "-p", "no:cacheprovider"
 )
 
+# 2026-12-26：iatp 的飛行紀錄器不再讓外部傳入的追蹤編號決定檔案路徑（分歧產品碼，上游未修）。
+Invoke-PythonStep -Label "Pytest (fork-divergent iatp telemetry)" -Arguments @(
+    "-m", "pytest",
+    "agent-governance-python/agent-os/modules/iatp/iatp/tests/test_telemetry.py",
+    "-o", "pythonpath=. ../../../agent-primitives",
+    "-q", "-p", "no:cacheprovider"
+)
+
 Write-Host "WINDOWS DEV CHECK GREEN"

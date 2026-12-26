@@ -173,3 +173,35 @@ def test_flight_recorder_nonexistent_trace(temp_log_dir):
     recorder = FlightRecorder(log_dir=temp_log_dir)
     logs = recorder.get_trace_logs("nonexistent-trace")
     assert logs == []
+
+
+@pytest.mark.parametrize(
+    "trace_id",
+    ["../escaped", "..\\escaped", "sub/escaped", "/escaped", "C:escaped", "NUL", "a" * 400, "id\n", ""],
+)
+def test_untrusted_trace_id_stays_inside_log_dir(tmp_path, trace_id):
+    """The trace ID comes from the X-Agent-Trace-ID header, so it must not pick the path."""
+    log_dir = tmp_path / "logs"
+    recorder = FlightRecorder(log_dir=log_dir)
+
+    recorder.log_error(trace_id=trace_id, agent_id="agent", error="boom")
+
+    written = [path for path in tmp_path.rglob("*") if path.is_file()]
+    assert [path.parent for path in written] == [log_dir]
+    logs = recorder.get_trace_logs(trace_id)
+    assert [entry["trace_id"] for entry in logs] == [trace_id]
+
+
+def test_unsafe_trace_id_cannot_read_outside_log_dir(tmp_path):
+    (tmp_path / "secret.jsonl").write_text('{"secret": true}\n', encoding="utf-8")
+    recorder = FlightRecorder(log_dir=tmp_path / "logs")
+
+    assert recorder.get_trace_logs("../secret") == []
+
+
+def test_ordinary_trace_id_keeps_its_file_name(tmp_path):
+    recorder = FlightRecorder(log_dir=tmp_path)
+
+    recorder.log_error(trace_id="trace-1.a_B", agent_id="agent", error="boom")
+
+    assert (tmp_path / "trace-1.a_B.jsonl").is_file()

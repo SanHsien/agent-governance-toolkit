@@ -3,7 +3,9 @@
 """
 Telemetry and flight recorder for request/response tracking.
 """
+import hashlib
 import json
+import re
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,6 +18,23 @@ from iatp.security import PrivacyScrubber
 def _get_utc_timestamp() -> str:
     """Get current UTC timestamp in ISO 8601 format."""
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+_SAFE_TRACE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
+_WINDOWS_DEVICE_NAME = re.compile(r"(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\..*)?", re.IGNORECASE)
+
+
+def _log_file_name(trace_id: str) -> str:
+    """Map a trace ID to a file name that cannot leave the log directory.
+
+    The trace ID can come from the X-Agent-Trace-ID header, so a caller controls it.
+    Ordinary IDs keep their name. Anything else is stored under its hash instead of
+    being rejected, so a crafted ID cannot make a request skip the audit log.
+    """
+    if _SAFE_TRACE_ID.fullmatch(trace_id) and not _WINDOWS_DEVICE_NAME.fullmatch(trace_id):
+        return f"{trace_id}.jsonl"
+    digest = hashlib.sha256(trace_id.encode("utf-8", "surrogatepass")).hexdigest()
+    return f"sha256-{digest}.jsonl"
 
 
 class FlightRecorder:
@@ -127,13 +146,13 @@ class FlightRecorder:
 
     def _write_log(self, trace_id: str, entry: Dict[str, Any]) -> None:
         """Write a log entry to the flight recorder."""
-        log_file = self.log_dir / f"{trace_id}.jsonl"
+        log_file = self.log_dir / _log_file_name(trace_id)
         with open(log_file, "a") as f:
             f.write(json.dumps(entry) + "\n")
 
     def get_trace_logs(self, trace_id: str) -> List[Dict[str, Any]]:
         """Retrieve all log entries for a given trace ID."""
-        log_file = self.log_dir / f"{trace_id}.jsonl"
+        log_file = self.log_dir / _log_file_name(trace_id)
         if not log_file.exists():
             return []
 
