@@ -1,4 +1,6 @@
 version: 2
+# Fork patch: version updates are monthly to limit Actions usage; security updates stay immediate.
+# See docs/fork/DECISIONS.md, 2026-12-28.
 # Every ecosystem sets commit-message.prefix so Dependabot emits titles in the
 # repo's conventional-commit shape. Dependabot still controls the generated
 # "Bump"/"Update" subject, so pr-title-check.yml validates that bot-authored
@@ -31,7 +33,7 @@ updates:
       - "/agent-governance-python/agent-runtime"
       - "/agent-governance-python/agent-sandbox"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
@@ -62,7 +64,7 @@ updates:
       - "/agent-governance-antigravity-cli"
       - "/agent-governance-codex-cli"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
@@ -99,7 +101,7 @@ updates:
   - package-ecosystem: "nuget"
     directory: "/agent-governance-dotnet"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
@@ -116,7 +118,7 @@ updates:
   - package-ecosystem: "cargo"
     directory: "/agent-governance-rust"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
@@ -130,7 +132,7 @@ updates:
   - package-ecosystem: "gomod"
     directory: "/agent-governance-golang"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
@@ -144,7 +146,7 @@ updates:
   - package-ecosystem: "docker"
     directory: "/agent-governance-python/agent-os"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     cooldown:
       default-days: 7
     open-pull-requests-limit: 3
@@ -158,7 +160,7 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     open-pull-requests-limit: 5
     labels:
       - "dependencies"
