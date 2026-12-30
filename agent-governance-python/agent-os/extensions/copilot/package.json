@@ -218,11 +218,11 @@
     "cross-spawn": "^7.1.2",
     "qs": "6.16.1",
     "proxy-addr": "^2.0.8",
-    "minimatch@^10": "11.0.12",
+    "minimatch@^10": "11.0.25",
     "glob@^10": {
-      "minimatch": "11.0.12"
+      "minimatch": "11.0.25"
     },
-    "@isaacs/nonrecursive-glob-match": "1.1.0",
+    "@isaacs/nonrecursive-glob-match": "1.1.13",
     "@istanbuljs/load-nyc-config": {
       "js-yaml": "4.3.2"
     }
