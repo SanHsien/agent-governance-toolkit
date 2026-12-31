@@ -8,6 +8,8 @@
 
 2026-12-31，依 [#407](https://github.com/SanHsien/agent-governance-toolkit/security/dependabot/407) 至 [#410](https://github.com/SanHsien/agent-governance-toolkit/security/dependabot/410) 更新 TypeScript SDK 與 VS Code 外掛的依賴。另修復外掛無法安裝和編譯的問題。驗收與打包限制見[覆核紀錄](REVIEW.md)。
 
+2027-01-01，針對 [#411](https://github.com/SanHsien/agent-governance-toolkit/security/dependabot/411) 至 [#419](https://github.com/SanHsien/agent-governance-toolkit/security/dependabot/419) 修補五個 CLI、MCP proxy 與 Copilot 擴充套件的依賴。七份鎖檔的本機 `npm audit` 均為零筆。範圍及相容性例外見[覆核紀錄](REVIEW.md)。
+
 ## 近期：可以直接動手
 | 項目 | 為什麼 | 驗收方式 | 建議執行者 | 證據 |
 | --- | --- | --- | --- | --- |

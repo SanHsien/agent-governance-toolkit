@@ -44,6 +44,12 @@ pwsh -NoProfile -File tools\dev_check.ps1
 
 在 `ef6ee043688861922d852bc972b18ef852b1c5e2` 工作樹重查：Dependabot #292／#286 仍為 open、low、development，`first_patched_version` 都是 null；npm 最新仍為 4.3.1。兩套件安裝鎖定依賴後，`npm ls deepmerge` 均只經 Jest 引入，`--omit=dev` 均無匹配依賴。繼續延後、不 dismiss，不改產品或 lock；完整指令與裁決見 [維護決策](docs/fork/DECISIONS.md#2026-10-29deepmerge-延後項目重查)。本段僅回註此次依賴查核，不更新上方歷史全庫審查基準。
 
+## 2027-01-01 七個 npm 套件的 YAML 與 glob 修補
+
+- `9e2773399a` 修正 #411 至 #419 對應的七份鎖檔。五個 CLI、MCP proxy 和 Copilot 擴充套件解析到 `js-yaml` 4.3.3。Copilot 的 Jest 使用 `glob` 15.0.14 和 `minimatch` 11.0.26，覆蓋率工具保留可當函式呼叫的舊版介面。
+- Windows 全新安裝、建置和各套件測試通過。OpenCode 172 項、Copilot CLI 29 項、Codex CLI 32 項、Claude Code 54 項、Antigravity CLI 35 項、MCP proxy 11 項、Copilot 擴充套件 17 項，共 350 項通過。Claude Code 另有一項 Bash 測試依平台略過。
+- 七份鎖檔的 `npm audit` 均為零筆。Copilot 在 npm 11 通過 lint 和 Jest 覆蓋率測試。npm 10.9.9 以空目錄執行 `ci --dry-run --offline` 通過，實際安裝兩次逾時，未列為通過。Windows 維護檢查四組共 278 項通過。
+
 ## 2026-12-31 TypeScript SDK 與 VS Code 外掛
 
 - `813e4f0d16` 將 Jest 與 rimraf 使用的 `glob` 更新至 15.0.14、`minimatch` 更新至 11.0.26，維持 `@isaacs/nonrecursive-glob-match` 1.1.13 和 `test-exclude` 需要的 3.1.5 例外。升級兩條 `semver` 相依，限 nyc 的 YAML 解析器升至 4.3.3。先把實際安裝版本的斷言改為修補版，舊版重現失敗，更新後四項 YAML 測試通過。

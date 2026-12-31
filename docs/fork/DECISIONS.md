@@ -1727,3 +1727,11 @@ GitHub 會因 Actions 用量停用整個 fork（近期已有數個 fork 遇到�
 - 驗證：三個套件 `npm ci`、build、lint、test 通過，copilot 另跑 `jest --coverage`；CI 用的 npm 10.9.9 也能安裝。
 
 **移除條件**：上層套件自己要求 11.0.25 以上時，刪掉對應的 `overrides`。
+
+## 2027-01-01 七份鎖檔的 YAML 解析器與 Copilot 的 Jest 依賴
+
+Dependabot #411 至 #417 涉及 `js-yaml`。五個 CLI 既有的覆寫升到 4.3.3。MCP proxy 的既有範圍已接受修補版，只更新鎖檔。Copilot 僅覆寫 `@istanbuljs/load-nyc-config` 的解析器，同步更新實際安裝版本的測試。
+
+#418、#419 涉及 Copilot 測試工具。只替 `@jest/reporters`、`jest-config` 和 `jest-runtime` 指定 `glob` 15.0.14。配套使用 `minimatch` 11.0.26，維持 `@isaacs/nonrecursive-glob-match` 1.1.13，並更新兩條 `semver` 至 6.3.2 與 7.8.6。`test-exclude` 仍需 `glob` 7.2.3 與 `minimatch` 3.1.5 的函式介面，保留範圍限定的例外，以 `jest --coverage` 驗證。
+
+上層依賴原生接受修補版、乾淨安裝和覆蓋率測試通過後，移除對應覆寫。詳見 [Windows 驗證](../../REVIEW.md)。
