@@ -994,9 +994,9 @@ policies:
             });
         }
 
-        // Toolbar buttons use ``data-action`` rather than inline ``onclick=``
+        // Toolbar buttons use data-action rather than inline onclick=
         // attributes so the page is CSP-compliant under
-        // ``script-src 'nonce-...'`` (which blocks inline event handlers).
+        // script-src 'nonce-...' (which blocks inline event handlers).
         // A single delegated click listener inside this nonce-gated script
         // block dispatches to the appropriate function.
         const __toolbarActions = {

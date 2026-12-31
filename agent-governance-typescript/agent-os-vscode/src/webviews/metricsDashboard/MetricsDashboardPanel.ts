@@ -569,9 +569,9 @@ export class MetricsDashboardPanel {
             \`).join('');
         }
 
-        // Buttons and the time-range select use ``data-action`` rather than
-        // inline ``onclick=``/``onchange=`` attributes so the page is
-        // CSP-compliant under ``script-src 'nonce-...'`` (which blocks inline
+        // Buttons and the time-range select use data-action rather than
+        // inline onclick=/onchange= attributes so the page is
+        // CSP-compliant under script-src 'nonce-...' (which blocks inline
         // event handlers). Listeners are bound from this nonce-gated script.
         document.addEventListener('click', (event) => {
             const target = event.target.closest('[data-action]');

@@ -99,6 +99,7 @@ TypeScript SDK、Mastra adapter、agent-sre 與 agent-lightning。
   `cargo test --release --workspace --locked`。
 - Copilot 執行 `npm ci --ignore-scripts`、`npm run build`、`npm test -- --runInBand`。
 - TypeScript SDK 執行 `npm ci --ignore-scripts`、`npm run build`、`npm test -- --runInBand`。
+- VS Code 外掛在 `agent-governance-typescript/agent-os-vscode` 有獨立的開發環境。建置工具需要 Node.js 22 以上。依序執行 `npm install --ignore-scripts --package-lock=false`、`npm run compile`、`npm run lint`。若安裝曾停在 TypeScript 5.3.0，先確認已切到修正後的 5.3.3 再重裝。完整的 `npm test` 會嘗試下載並啟動 VS Code。`vsce` 不接受上游保留的 npm 套件名稱，編譯成功不代表可產出 VSIX。
 - Mastra adapter 執行 `npm ci --ignore-scripts`、`npm run patch:dependencies` 與
   `node scripts/patch-provider-utils.mjs --check`，再執行 `npm run build`、
   `npm run lint` 與 `npm test`。安裝 hook 被關閉時，backport 不會自動套用；

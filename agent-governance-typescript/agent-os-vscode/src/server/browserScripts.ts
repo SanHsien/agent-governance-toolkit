@@ -201,7 +201,7 @@ export function buildClientScript(wsPort: number, sessionToken: string): string 
             // Whitelist the four badge variants defined in browserStyles.ts
             // (badge-allow / badge-deny / badge-block / badge-audit). Any
             // other r.action (corrupt data, a future enum addition, or a
-            // typo) falls back to a generic `badge-unknown` class — that
+            // typo) falls back to a generic 'badge-unknown' class — that
             // gives an unstyled but visible chip instead of silently
             // collapsing the action token to a class that doesn't exist.
             // The displayed label is still esc(r.action) so the raw value

@@ -244,7 +244,11 @@ See [SECURITY.md](SECURITY.md) for the full server security model and threat ana
 ## Requirements
 
 - VS Code 1.85.0 or later
-- Node.js 18+ (for development)
+- Node.js 22 or later for this fork's build and packaging tools. This does not change the minimum VS Code version.
+
+From `agent-governance-typescript/agent-os-vscode` on Windows, run `npm install --ignore-scripts --package-lock=false` followed by `npm run compile` and `npm run lint`. The extension has its own manifest, separate from the SDK lockfile. The full `npm test` command can download and start VS Code.
+
+The original scoped npm package name is preserved. The VSIX packaging tool rejects that name. A successful local build does not produce a published extension.
 - Python 3.10+ (for Agent OS SDK)
 
 ## Contributing

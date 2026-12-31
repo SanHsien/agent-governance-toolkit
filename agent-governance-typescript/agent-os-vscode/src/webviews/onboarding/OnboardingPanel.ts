@@ -566,12 +566,12 @@ export class OnboardingPanel {
             }
         });
 
-        // Buttons use ``data-action`` rather than inline ``onclick=``
+        // Buttons use data-action rather than inline onclick=
         // attributes so the page is CSP-compliant under
-        // ``script-src 'nonce-...'`` (which blocks inline event handlers).
+        // script-src 'nonce-...' (which blocks inline event handlers).
         // A single delegated click listener inside this nonce-gated script
         // block dispatches to the right function and pulls any arguments
-        // from sibling ``data-*`` attributes on the button.
+        // from sibling data-* attributes on the button.
         document.addEventListener('click', (event) => {
             const target = event.target.closest('[data-action]');
             if (!target) return;
