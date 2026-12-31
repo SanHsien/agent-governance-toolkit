@@ -68,9 +68,18 @@
     "proxy-addr": "^2.0.7",
     "source-map-js": "^1.2.0",
     "@modelcontextprotocol/sdk": "^1.32.1",
-    "minimatch": "11.0.25",
+    "minimatch": "11.0.26",
+    "@jest/reporters": {
+      "glob": "15.0.14"
+    },
+    "jest-config": {
+      "glob": "15.0.14"
+    },
+    "jest-runtime": {
+      "glob": "15.0.14"
+    },
     "rimraf": {
-      "glob": "14.0.6"
+      "glob": "15.0.14"
     },
     "test-exclude": {
       "minimatch": "3.1.5",
@@ -80,7 +89,7 @@
     },
     "@isaacs/nonrecursive-glob-match": "1.1.13",
     "@istanbuljs/load-nyc-config": {
-      "js-yaml": "4.3.2"
+      "js-yaml": "4.3.3"
     }
   }
 }

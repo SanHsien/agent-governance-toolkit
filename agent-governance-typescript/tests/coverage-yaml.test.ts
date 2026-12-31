@@ -23,9 +23,9 @@ describe('fork coverage YAML dependency repair', () => {
     const root = path.resolve(__dirname, '..');
     const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
     const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
-    expect(manifest.overrides['@istanbuljs/load-nyc-config']).toEqual({ 'js-yaml': '4.3.2' });
+    expect(manifest.overrides['@istanbuljs/load-nyc-config']).toEqual({ 'js-yaml': '4.3.3' });
     expect(manifest.overrides['js-yaml']).toBeUndefined();
-    expect(JSON.parse(fs.readFileSync(yamlPackage, 'utf8')).version).toBe('4.3.2');
+    expect(JSON.parse(fs.readFileSync(yamlPackage, 'utf8')).version).toBe('4.3.3');
     expect(Object.keys(lock.packages).filter(key => key.endsWith('node_modules/sprintf-js'))).toEqual([]);
     expect(lock.packages['node_modules/handlebars']).toBeUndefined();
   });
