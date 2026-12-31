@@ -6,6 +6,8 @@
 ## 現況
 這是 Agent Governance Toolkit 的 Windows 維護型 fork（[FORK.md](FORK.md)）。2026-11-25 在工作分支基準 `d2c294b8` 重查 Dependabot open alerts：27 筆（medium 23、low 4），取代 2026-11-23 的 31 筆歷史快照。5 個告警 manifest 均與當日上游 main 不同，按本輪逐檔定義皆為 fork-owned，upstream-owned 為 0。此次在 MCP proxy、MCP server 與 Mastra 的 lockfile 修補 20 筆對應依賴，7 筆延後；ruff 下限升為 0.17.6。這是本地修補與分類結果，未推送，不能宣稱 GitHub 告警已關閉或遠端 CI 已轉綠。逐筆編號、檔案比對與驗證見 [DECISIONS](docs/fork/DECISIONS.md#2026-11-25dependabot-分流與-ruff-下限更新)。
 
+2026-12-31，依 [#407](https://github.com/SanHsien/agent-governance-toolkit/security/dependabot/407) 至 [#410](https://github.com/SanHsien/agent-governance-toolkit/security/dependabot/410) 更新 TypeScript SDK 與 VS Code 外掛的依賴。另修復外掛無法安裝和編譯的問題。驗收與打包限制見[覆核紀錄](REVIEW.md)。
+
 ## 近期：可以直接動手
 | 項目 | 為什麼 | 驗收方式 | 建議執行者 | 證據 |
 | --- | --- | --- | --- | --- |

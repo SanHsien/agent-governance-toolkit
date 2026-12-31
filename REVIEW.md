@@ -44,6 +44,14 @@ pwsh -NoProfile -File tools\dev_check.ps1
 
 在 `ef6ee043688861922d852bc972b18ef852b1c5e2` 工作樹重查：Dependabot #292／#286 仍為 open、low、development，`first_patched_version` 都是 null；npm 最新仍為 4.3.1。兩套件安裝鎖定依賴後，`npm ls deepmerge` 均只經 Jest 引入，`--omit=dev` 均無匹配依賴。繼續延後、不 dismiss，不改產品或 lock；完整指令與裁決見 [維護決策](docs/fork/DECISIONS.md#2026-10-29deepmerge-延後項目重查)。本段僅回註此次依賴查核，不更新上方歷史全庫審查基準。
 
+## 2026-12-31 TypeScript SDK 與 VS Code 外掛
+
+- `813e4f0d16` 將 Jest 與 rimraf 使用的 `glob` 更新至 15.0.14、`minimatch` 更新至 11.0.26，維持 `@isaacs/nonrecursive-glob-match` 1.1.13 和 `test-exclude` 需要的 3.1.5 例外。升級兩條 `semver` 相依，限 nyc 的 YAML 解析器升至 4.3.3。先把實際安裝版本的斷言改為修補版，舊版重現失敗，更新後四項 YAML 測試通過。
+- SDK 全新安裝、建置、lint、型別檢查與 43 組 712 項 Jest 測試通過。使用 `--detectOpenHandles` 檢查結束狀態，沒有強制關閉測試程序。Windows 維護檢查使用依 `requirements-dev.txt` 建立的獨立環境。
+- `379e4d984b` 修正外掛指定不存在的 TypeScript 5.3.0、缺少 `fetch` 型別及四份範本註解內的反引號。後者會提早結束字串，導致語法錯誤或把字串當作函式。外掛開發工具使用 Node.js 22 以上，未變更 VS Code 的版本要求。SDK 鎖檔及外掛在暫存目錄解析的依賴各經 `npm audit` 查核，當次皆為零筆。外掛未追蹤鎖檔，未來解析可能不同。
+- 外掛編譯與靜態檢查通過，lint 有 48 則警告。以空白 VS Code 模組替身在本機載入生成的 JavaScript，四個範本測試和十一個跳脫測試通過。另以外掛使用的檔案搜尋方式找到 40 個測試檔，未啟動 VS Code 或執行完整桌面測試。
+- `vsce ls` 拒絕上游 npm 名稱 `@microsoft/agent-os-vscode`。該識別碼亦列於 `scripts/check_dependency_confusion.py`，本次保留不變。未產生或發布 VSIX。
+
 ## 已修 findings
 
 | ID | 內容 | 處理 |
