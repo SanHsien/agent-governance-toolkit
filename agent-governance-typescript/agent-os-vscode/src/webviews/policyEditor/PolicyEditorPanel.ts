@@ -10,7 +10,6 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
 import * as crypto from 'crypto';
-import { escapeHtml } from '../../utils/escapeHtml';
 
 interface PolicyTemplate {
     id: string;
@@ -373,8 +372,6 @@ policies:
             if (format === 'yaml') {
                 // Basic YAML validation
                 const lines = content.split('\n');
-                let inBlock = false;
-                let blockIndent = 0;
 
                 lines.forEach((line, index) => {
                     // Check for tabs (should use spaces)
@@ -560,7 +557,7 @@ policies:
         const stack: { obj: any; indent: number }[] = [{ obj: result, indent: -1 }];
 
         for (const line of lines) {
-            if (line.trim() === '' || line.trim().startsWith('#')) continue;
+            if (line.trim() === '' || line.trim().startsWith('#')) {continue;}
 
             const indent = line.search(/\S/);
             const content = line.trim();
@@ -588,12 +585,12 @@ policies:
     }
 
     private _parseYamlValue(value: string): any {
-        if (value === 'true') return true;
-        if (value === 'false') return false;
-        if (value === 'null') return null;
-        if (/^\d+$/.test(value)) return parseInt(value, 10);
-        if (/^\d+\.\d+$/.test(value)) return parseFloat(value);
-        if (/^["'].*["']$/.test(value)) return value.slice(1, -1);
+        if (value === 'true') {return true;}
+        if (value === 'false') {return false;}
+        if (value === 'null') {return null;}
+        if (/^\d+$/.test(value)) {return parseInt(value, 10);}
+        if (/^\d+\.\d+$/.test(value)) {return parseFloat(value);}
+        if (/^["'].*["']$/.test(value)) {return value.slice(1, -1);}
         return value;
     }
 

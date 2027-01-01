@@ -16,7 +16,7 @@ function createMockMemento(): { get: <T>(key: string) => T | undefined; update: 
 }
 
 /** Providers that return fixed data. */
-function createMockProviders(overrides?: Partial<Record<string, unknown>>) {
+function createMockProviders() {
     return {
         slo: {
             getSnapshot: async () => ({

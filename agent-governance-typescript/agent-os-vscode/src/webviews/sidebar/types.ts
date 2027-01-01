@@ -165,7 +165,8 @@ export type GovernanceEvent =
 
 /** Messages from extension host to webview. */
 export type HostMessage =
-    | { type: 'stateUpdate'; state: SidebarState };
+    | { type: 'stateUpdate'; state: SidebarState }
+    | { type: 'focusSlot'; direction: -1 | 1 };
 
 /** Messages from webview to extension host. */
 export type WebviewMessage =

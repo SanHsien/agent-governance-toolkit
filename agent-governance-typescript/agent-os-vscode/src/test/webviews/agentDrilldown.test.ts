@@ -12,8 +12,8 @@ import * as assert from 'assert';
 /** Mock implementations of script functions for testing */
 
 function getTrustTier(score: number): string {
-    if (score > 700) return 'high';
-    if (score >= 400) return 'medium';
+    if (score > 700) {return 'high';}
+    if (score >= 400) {return 'medium';}
     return 'low';
 }
 

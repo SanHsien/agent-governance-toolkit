@@ -450,7 +450,7 @@ ${report.recommendations.map((r, i) => `${i + 1}. ${r}`).join('\n')}
             }
         );
 
-        if (!selected) return;
+        if (!selected) {return;}
 
         const report = await vscode.window.withProgress({
             location: vscode.ProgressLocation.Notification,

@@ -99,7 +99,7 @@ TypeScript SDK、Mastra adapter、agent-sre 與 agent-lightning。
   `cargo test --release --workspace --locked`。
 - Copilot 執行 `npm ci --ignore-scripts`、`npm run build`、`npm test -- --runInBand`。
 - TypeScript SDK 執行 `npm ci --ignore-scripts`、`npm run build`、`npm test -- --runInBand`。
-- VS Code 外掛在 `agent-governance-typescript/agent-os-vscode` 有獨立的開發環境。建置工具需要 Node.js 22 以上。依序執行 `npm install --ignore-scripts --package-lock=false`、`npm run compile`、`npm run lint`。若安裝曾停在 TypeScript 5.3.0，先確認已切到修正後的 5.3.3 再重裝。完整的 `npm test` 會嘗試下載並啟動 VS Code。`vsce` 不接受上游保留的 npm 套件名稱，編譯成功不代表可產出 VSIX。
+- VS Code 外掛的完整測試及本機 VSIX 封裝見下方[獨立步驟](#vs-code-外掛)。
 - Mastra adapter 執行 `npm ci --ignore-scripts`、`npm run patch:dependencies` 與
   `node scripts/patch-provider-utils.mjs --check`，再執行 `npm run build`、
   `npm run lint` 與 `npm test`。安裝 hook 被關閉時，backport 不會自動套用；
@@ -123,6 +123,30 @@ TypeScript SDK、Mastra adapter、agent-sre 與 agent-lightning。
 Rust／Node job overall cap 為 60 分鐘，build／test step 有各自具名上限。
 本機若沒有 MSVC，不重跑原生建置；本機 fork gate 不能取代上述 hosted 結果。
 原生產品驗收必須取得該提交的 hosted Windows 實證；本機 fork gate 不能作為替代。
+
+## VS Code 外掛
+
+使用 Git、Python 3.10 以上、Node.js 22 以上、npm 及 VS Code 1.85 以上。從 repo 根目錄開始。
+
+```powershell
+Push-Location agent-governance-typescript\agent-os-vscode
+try {
+    npm install --ignore-scripts --package-lock=false
+    if ($LASTEXITCODE) { throw "npm install failed" }
+    npm test
+    if ($LASTEXITCODE) { throw "VS Code test failed" }
+} finally {
+    Pop-Location
+}
+node --test tools/test_vscode_activation.cjs
+if ($LASTEXITCODE) { throw "Activation regression" }
+python tools\package_vscode.py --out "$env:TEMP\agent-os-vscode-local-5.0.0.vsix"
+```
+
+- `npm test` 檢查外掛和 React 面板的型別、建置資源、執行 ESLint，再開啟空白的 VS Code。需要時從官方下載。已有可信的 `Code.exe` 可先把完整路徑填入 `$env:VSCODE_TEST_EXECUTABLE_PATH`。測試採用獨立的使用者資料及外掛目錄，保留沙盒和工作區信任，關閉測試設定檔的 AI 功能並隔離 Python 後端。只有實際執行測試且無失敗才會產生完成紀錄。這項桌面測試在本機執行。
+- 封裝也可在外掛目錄執行 `npm run package -- --out "$env:TEMP\agent-os-vscode-local-5.0.0.vsix"`。兩種入口共用同一支工具，擇一即可。它依 Git 追蹤清單從工作樹複製輸入，在暫存區安裝依賴和編譯。只在暫存資訊清單使用 `sanhsien-local.agent-os-vscode`。原始套件保留 `@microsoft/agent-os-vscode`。請勿直接對原始名稱執行 `vsce package`。
+- 驗證成功會印出 `Verified`。若有缺檔，確認新增的導覽、資源或原始碼已納入 Git 追蹤。若安裝中斷，依 npm 錯誤檢查來源與版本。重試請指定 repo 外尚未使用的檔名。它不覆寫既有 VSIX。
+- 如需測試成品，可用 `code --user-data-dir "$env:TEMP\agt-test-data" --extensions-dir "$env:TEMP\agt-test-ext" --new-window` 開啟測試視窗。請用未使用過的目錄。只在該視窗從 VSIX 安裝，核對本機識別碼。確認 `Agent OS: Show Audit Log` 開啟 Audit Log 分頁，側欄可用 Ctrl+Shift+上下鍵移動焦點。結束後在該視窗解除安裝。封裝和這項測試均不會替使用者啟用雲端帳號或驗收線上後端。
 
 ## 不要做的事
 

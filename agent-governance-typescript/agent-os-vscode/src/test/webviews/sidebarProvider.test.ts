@@ -1,10 +1,11 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 import * as assert from 'assert';
+import * as vscode from 'vscode';
 import { SidebarProvider } from '../../webviews/sidebar/SidebarProvider';
 import { GovernanceStore } from '../../webviews/sidebar/GovernanceStore';
 import { GovernanceEventBus } from '../../webviews/sidebar/governanceEventBus';
-import type { SidebarState, SlotConfig } from '../../webviews/sidebar/types';
+import type { SlotConfig } from '../../webviews/sidebar/types';
 
 /** Minimal mock Memento. */
 function createMockMemento(): any {
@@ -39,6 +40,26 @@ suite('SidebarProvider', () => {
     teardown(() => {
         store?.dispose();
         bus?.dispose();
+    });
+
+    test('the extension host can open the sidebar, step both ways and show the audit log', async () => {
+        assert.strictEqual(vscode.workspace.workspaceFolders?.length ?? 0, 0);
+        const extension = vscode.extensions.all.find(item =>
+            item.packageJSON.name === '@microsoft/agent-os-vscode' ||
+            item.id === 'sanhsien-local.agent-os-vscode'
+        );
+        assert.ok(extension, 'Agent OS must be loaded in the isolated host');
+        await extension.activate();
+        await vscode.commands.executeCommand('agent-os.sidebar.focusNextSlot');
+        await vscode.commands.executeCommand('agent-os.sidebar.focusPrevSlot');
+        await vscode.commands.executeCommand('agent-os.showAuditLog');
+        const hasAuditTab = () => vscode.window.tabGroups.all.some(group =>
+            group.tabs.some(tab => tab.input instanceof vscode.TabInputWebview && tab.label === 'Audit Log')
+        );
+        for (let i = 0; i < 40 && !hasAuditTab(); i++) {
+            await new Promise(resolve => setTimeout(resolve, 50));
+        }
+        assert.ok(hasAuditTab(), 'Show Audit Log must open the current Audit Log webview');
     });
 
     test('constructor accepts store without throwing', () => {

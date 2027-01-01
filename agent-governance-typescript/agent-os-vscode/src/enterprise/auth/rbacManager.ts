@@ -174,7 +174,7 @@ export class RBACManager {
 
     hasPermission(permissionId: string): boolean {
         const user = this._authProvider.currentUser;
-        if (!user) return false;
+        if (!user) {return false;}
 
         // Check all user roles
         for (const roleName of user.roles) {
@@ -188,13 +188,13 @@ export class RBACManager {
 
     private _roleHasPermission(roleId: string, permissionId: string): boolean {
         const role = this._roles.get(roleId);
-        if (!role) return false;
+        if (!role) {return false;}
 
         // Check wildcard permission
-        if (role.permissions.includes('*')) return true;
+        if (role.permissions.includes('*')) {return true;}
 
         // Check direct permission
-        if (role.permissions.includes(permissionId)) return true;
+        if (role.permissions.includes(permissionId)) {return true;}
 
         // Check inherited roles
         if (role.inherits) {
@@ -247,7 +247,7 @@ export class RBACManager {
 
     getUserPermissions(): Permission[] {
         const user = this._authProvider.currentUser;
-        if (!user) return [];
+        if (!user) {return [];}
 
         const permissionIds = new Set<string>();
         
@@ -262,7 +262,7 @@ export class RBACManager {
 
     private _collectRolePermissions(roleId: string, collected: Set<string>): void {
         const role = this._roles.get(roleId);
-        if (!role) return;
+        if (!role) {return;}
 
         if (role.permissions.includes('*')) {
             this._permissions.forEach((_, id) => collected.add(id));

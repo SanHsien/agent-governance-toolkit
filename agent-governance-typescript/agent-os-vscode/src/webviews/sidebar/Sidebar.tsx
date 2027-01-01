@@ -18,7 +18,7 @@ import {
 } from './types';
 import { Slot } from './Slot';
 import { PanelPicker } from './PanelPicker';
-import { nextSlot, shouldScan, SCAN_INTERVAL_MS, IDLE_RESUME_MS } from './scanController';
+import { focusIndex, nextSlot, shouldScan, SCAN_INTERVAL_MS, IDLE_RESUME_MS } from './scanController';
 
 const INITIAL_STATE: SidebarState = {
     slots: DEFAULT_SLOTS, userSlots: DEFAULT_SLOTS, attentionMode: 'auto',
@@ -37,7 +37,7 @@ function useScanRotation(mode: AttentionMode) {
     const [activeSlot, setActiveSlot] = useState<SlotKey>('slotA');
     const [reducedMotion, setReducedMotion] = useState(false);
     const scanPaused = useRef(false);
-    const resumeTimer = useRef<ReturnType<typeof setTimeout>>();
+    const resumeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
     useEffect(() => {
         const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -205,25 +205,34 @@ function SlotStack(props: {
     const { slots } = state;
     const stalePanels = state.stalePanels ?? [];
 
-    const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
-        const target = e.target as HTMLElement;
-        const slots = target.closest('.flex-1')?.querySelectorAll('[role="region"]');
-        if (!slots) { return; }
-        const slotArray = Array.from(slots);
-        const currentIndex = slotArray.indexOf(target);
-        if (currentIndex < 0) { return; }
-
-        if (e.key === 'ArrowDown' && currentIndex < slotArray.length - 1) {
-            e.preventDefault();
-            (slotArray[currentIndex + 1] as HTMLElement).focus();
-        } else if (e.key === 'ArrowUp' && currentIndex > 0) {
-            e.preventDefault();
-            (slotArray[currentIndex - 1] as HTMLElement).focus();
-        }
+    const stack = useRef<HTMLDivElement>(null);
+    const moveFocus = useCallback((direction: -1 | 1) => {
+        const regions = stack.current?.querySelectorAll<HTMLElement>(':scope > [role="region"]');
+        if (!regions) { return false; }
+        const current = Array.from(regions).findIndex(region => region.contains(document.activeElement));
+        const next = focusIndex(current, direction, regions.length);
+        if (next < 0) { return false; }
+        regions[next].focus();
+        return true;
     }, []);
+
+    useEffect(() => onMessage(msg => {
+        if (msg.type === 'focusSlot' && (msg.direction === 1 || msg.direction === -1)) {
+            moveFocus(msg.direction);
+        }
+    }), [moveFocus]);
+
+    const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
+        // Leave the keys of buttons and inputs inside a panel alone.
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
+            !(e.target instanceof HTMLElement) || e.target.parentElement !== stack.current) { return; }
+        if (e.key === 'ArrowDown' && moveFocus(1)) { e.preventDefault(); }
+        if (e.key === 'ArrowUp' && moveFocus(-1)) { e.preventDefault(); }
+    }, [moveFocus]);
 
     return (
         <div
+            ref={stack}
             className="flex-1 flex flex-col min-h-0"
             onPointerEnter={onPointerEnter}
             onPointerLeave={onPointerLeave}

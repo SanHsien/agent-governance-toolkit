@@ -1,14 +1,16 @@
 # 路線圖
 
 > 本 repo 後續工作的單一真相源。做完一項，就在同一個 commit 刪掉那一列；新工作只加在這裡。
-> 現況快照：2026-11-25，工作分支基準 `d2c294b8`；上游 main `3233be2338816257700a8dbdf531a21b9f359582`。
+> 現況快照更新於 2027-01-02，基準為 `origin/main` 的 `dac9b3f912`。
 
 ## 現況
-這是 Agent Governance Toolkit 的 Windows 維護型 fork（[FORK.md](FORK.md)）。2026-11-25 在工作分支基準 `d2c294b8` 重查 Dependabot open alerts：27 筆（medium 23、low 4），取代 2026-11-23 的 31 筆歷史快照。5 個告警 manifest 均與當日上游 main 不同，按本輪逐檔定義皆為 fork-owned，upstream-owned 為 0。此次在 MCP proxy、MCP server 與 Mastra 的 lockfile 修補 20 筆對應依賴，7 筆延後；ruff 下限升為 0.17.6。這是本地修補與分類結果，未推送，不能宣稱 GitHub 告警已關閉或遠端 CI 已轉綠。逐筆編號、檔案比對與驗證見 [DECISIONS](docs/fork/DECISIONS.md#2026-11-25dependabot-分流與-ruff-下限更新)。
+這是 Agent Governance Toolkit 的 Windows 維護型 fork（[FORK.md](FORK.md)）。2027-01-02 核對 GitHub，這個 repo 的 Dependabot 開啟告警為零。2026-11-25 的分流與修補證據保留於 [DECISIONS](docs/fork/DECISIONS.md#2026-11-25dependabot-分流與-ruff-下限更新)。
 
 2026-12-31，依 [#407](https://github.com/SanHsien/agent-governance-toolkit/security/dependabot/407) 至 [#410](https://github.com/SanHsien/agent-governance-toolkit/security/dependabot/410) 更新 TypeScript SDK 與 VS Code 外掛的依賴。另修復外掛無法安裝和編譯的問題。驗收與打包限制見[覆核紀錄](REVIEW.md)。
 
 2027-01-01，針對 [#411](https://github.com/SanHsien/agent-governance-toolkit/security/dependabot/411) 至 [#419](https://github.com/SanHsien/agent-governance-toolkit/security/dependabot/419) 修補五個 CLI、MCP proxy 與 Copilot 擴充套件的依賴。七份鎖檔的本機 `npm audit` 均為零筆。範圍及相容性例外見[覆核紀錄](REVIEW.md)。
+
+2027-01-02，Windows 本機 VSIX 已完成封裝，且在獨立 VS Code 1.151.1 啟用解包成品。519 項外掛測試通過，另確認稽核分頁、側欄指令、四份導覽與九份面板程式。未公開發行。重建及驗收見[開發指引](docs/fork/DEVELOPMENT.md#vs-code-外掛)。
 
 ## 近期：可以直接動手
 | 項目 | 為什麼 | 驗收方式 | 建議執行者 | 證據 |

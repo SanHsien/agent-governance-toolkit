@@ -9,7 +9,7 @@
 
 import * as vscode from 'vscode';
 import * as crypto from 'crypto';
-import { AuditLogger, AuditEntry } from '../../auditLogger';
+import { AuditLogger } from '../../auditLogger';
 import { escapeHtml } from '../../utils/escapeHtml';
 
 interface MetricsData {

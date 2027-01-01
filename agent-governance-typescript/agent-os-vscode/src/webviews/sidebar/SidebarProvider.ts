@@ -35,6 +35,8 @@ export class SidebarProvider implements vscode.WebviewViewProvider, vscode.Dispo
 
     private _view: vscode.WebviewView | undefined;
     private _storeSubscription: Disposable | undefined;
+    private _ready = false;
+    private _pendingFocus?: -1 | 1;
 
     constructor(
         private readonly _extensionUri: vscode.Uri,
@@ -49,6 +51,7 @@ export class SidebarProvider implements vscode.WebviewViewProvider, vscode.Dispo
     ): void {
         // Dispose previous subscription on re-resolve (W7 fix)
         this._storeSubscription?.dispose();
+        this._ready = false;
         this._view = webviewView;
         webviewView.webview.options = {
             enableScripts: true,
@@ -92,20 +95,40 @@ export class SidebarProvider implements vscode.WebviewViewProvider, vscode.Dispo
 </html>`;
     }
 
+    public async focusSlot(direction: -1 | 1): Promise<void> {
+        // The command palette can invoke this before the webview exists.
+        await vscode.commands.executeCommand(SidebarProvider.viewType + '.focus');
+        this._pendingFocus = direction;
+        this._sendFocus();
+    }
+
+    private _sendFocus(): void {
+        if (!this._ready || !this._view?.visible || !this._pendingFocus) { return; }
+        this._view.webview.postMessage({ type: 'focusSlot', direction: this._pendingFocus });
+        this._pendingFocus = undefined;
+    }
+
     private _registerListeners(webviewView: vscode.WebviewView): void {
         webviewView.onDidChangeVisibility(() => {
+            if (webviewView !== this._view) { return; }
             const visible = webviewView.visible;
+            if (!visible) { this._ready = false; }
             this._store.setVisible(visible);
-            if (visible) { this._pushState(); }
+            if (visible) {
+                this._pushState();
+                this._sendFocus();
+            }
         });
         webviewView.webview.onDidReceiveMessage((msg: WebviewMessage) => {
-            this._handleMessage(msg);
+            if (webviewView === this._view) { this._handleMessage(msg); }
         });
     }
 
     private _handleMessage(message: WebviewMessage): void {
         switch (message.type) {
             case 'ready':
+                this._ready = true;
+                this._sendFocus();
                 this._store.refreshNow();
                 this._pushState();
                 break;
@@ -135,6 +158,9 @@ export class SidebarProvider implements vscode.WebviewViewProvider, vscode.Dispo
     }
 
     public dispose(): void {
+        this._view = undefined;
+        this._pendingFocus = undefined;
+        this._ready = false;
         this._storeSubscription?.dispose();
         this._store.setVisible(false);
     }

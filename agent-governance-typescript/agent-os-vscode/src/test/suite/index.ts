@@ -7,6 +7,7 @@
  */
 
 import * as path from 'path';
+import { writeFileSync } from 'node:fs';
 import Mocha from 'mocha';
 import { glob } from 'glob';
 
@@ -23,17 +24,23 @@ export async function run(): Promise<void> {
     // Find all test files recursively
     const files = await glob('**/*.test.js', { cwd: testsRoot });
 
+    if (files.length === 0) {
+        throw new Error('No extension test files found');
+    }
+
     // Add files to the test suite
     files.forEach((f: string) => mocha.addFile(path.resolve(testsRoot, f)));
 
-    return new Promise<void>((resolve, reject) => {
+    const passed = await new Promise<number>((resolve, reject) => {
         try {
             // Run the mocha test
-            mocha.run((failures: number) => {
+            const runner = mocha.run((failures: number) => {
                 if (failures > 0) {
                     reject(new Error(`${failures} tests failed.`));
+                } else if (!runner.stats?.passes) {
+                    reject(new Error('No extension tests passed'));
                 } else {
-                    resolve();
+                    resolve(runner.stats.passes);
                 }
             });
         } catch (runErr) {
@@ -41,4 +48,7 @@ export async function run(): Promise<void> {
             reject(runErr);
         }
     });
+    if (process.env.AGENT_OS_TEST_RESULT) {
+        writeFileSync(process.env.AGENT_OS_TEST_RESULT, passed + ' passed in ' + files.length + ' test files', { flag: 'wx' });
+    }
 }

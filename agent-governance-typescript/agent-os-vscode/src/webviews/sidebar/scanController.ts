@@ -27,3 +27,9 @@ export function nextSlot(current: SlotKey): SlotKey {
 export function shouldScan(mode: AttentionMode, reducedMotion: boolean): boolean {
     return mode === 'auto' && !reducedMotion;
 }
+
+/** Manual navigation stops at the edges. Enter an unfocused stack from either end. */
+export function focusIndex(current: number, direction: -1 | 1, count: number): number {
+    const next = current < 0 ? (direction > 0 ? 0 : count - 1) : current + direction;
+    return next >= 0 && next < count ? next : -1;
+}

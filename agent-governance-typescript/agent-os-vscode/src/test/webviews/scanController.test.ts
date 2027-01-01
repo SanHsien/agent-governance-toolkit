@@ -1,9 +1,23 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 import * as assert from 'assert';
-import { nextSlot, shouldScan, SCAN_INTERVAL_MS, IDLE_RESUME_MS } from '../../webviews/sidebar/scanController';
+import { focusIndex, nextSlot, shouldScan, SCAN_INTERVAL_MS, IDLE_RESUME_MS } from '../../webviews/sidebar/scanController';
 
 suite('ScanController', () => {
+    test('manual focus enters at the correct end and moves between sibling regions', () => {
+        assert.strictEqual(focusIndex(-1, 1, 3), 0);
+        assert.strictEqual(focusIndex(-1, -1, 3), 2);
+        assert.strictEqual(focusIndex(0, 1, 3), 1);
+        assert.strictEqual(focusIndex(2, -1, 3), 1);
+    });
+
+    test('manual focus stops at the edges and tolerates an empty stack', () => {
+        assert.strictEqual(focusIndex(0, -1, 3), -1);
+        assert.strictEqual(focusIndex(2, 1, 3), -1);
+        assert.strictEqual(focusIndex(-1, 1, 0), -1);
+        assert.strictEqual(focusIndex(-1, -1, 0), -1);
+    });
+
     test('nextSlot rotates A → B', () => {
         assert.strictEqual(nextSlot('slotA'), 'slotB');
     });

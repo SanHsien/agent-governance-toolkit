@@ -22,7 +22,7 @@
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/microsoft/agent-governance-toolkit)
 
 > [!IMPORTANT]
-> **公開預覽版** — 此儲存庫中發布的所有套件均為 **經 Microsoft 簽署的公開預覽版**。它們達到
+> **上游公開預覽版** — Microsoft 的簽署說明只適用於上游發行的套件。本 fork 的本機 VSIX 未簽署。上游套件達到
 > 正式版的品質，但在正式發布 (GA) 之前可能存在重大變更。如有任何意見回饋，請在 [GitHub 上提交 Issue](https://github.com/microsoft/agent-governance-toolkit/issues)。
 >
 > **這個工具包是什麼：** 執行期治理基礎架構 — 位於您的代理框架與代理執行操作之間的確定性
@@ -112,6 +112,18 @@ pip install agentmesh-lightning        # 強化學習訓練治理
 ### 💬 **我們期待您的意見回饋！**
 
 - 如發現 Bug，請提交 [GitHub Issue](https://github.com/microsoft/agent-governance-toolkit/issues)。
+
+## 在 Windows 建置 VS Code 外掛
+
+在 repo 根目錄開啟 PowerShell。需要 Git、Python 3.10 以上、Node.js 22 以上和 npm。第一次建置需要連線取得依賴。
+
+```powershell
+python tools\package_vscode.py --out "$env:TEMP\agent-os-vscode-local-5.0.0.vsix"
+```
+
+見到 `Verified sanhsien-local.agent-os-vscode` 即表示封裝及必要檔案檢查通過。目的地須在 repo 外。工具會保留既有檔案，重建時請換檔名。
+
+本機版未簽署，沒有上架。若要試用，請使用獨立的 VS Code 使用者資料與擴充功能目錄，從「從 VSIX 安裝」選取成品。確認識別碼為 `sanhsien-local.agent-os-vscode`，再執行 `Agent OS: Show Audit Log`。空白環境可以沒有紀錄。測完可從同一個環境解除安裝。建置不會安裝外掛或連接付費服務。[測試、隔離與排錯](docs/fork/DEVELOPMENT.md#vs-code-外掛)
 
 ## 快速入門
 

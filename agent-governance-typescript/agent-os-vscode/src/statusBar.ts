@@ -60,7 +60,6 @@ export class StatusBarManager implements vscode.Disposable {
      * Show temporary warning state
      */
     showWarning(message: string): void {
-        const originalText = this.statusBarItem.text;
         this.statusBarItem.text = `$(warning) ${message}`;
         this.statusBarItem.backgroundColor = new vscode.ThemeColor('statusBarItem.warningBackground');
 

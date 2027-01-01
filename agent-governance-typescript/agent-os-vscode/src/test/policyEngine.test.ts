@@ -8,11 +8,11 @@ import { PolicyEngine } from '../policyEngine';
 suite('policyEngine allow-once', () => {
     const dangerousSnippet = 'const password = "supersecret-password";';
     let originalGetConfiguration: typeof vscode.workspace.getConfiguration;
-    let originalWorkspaceFolders: typeof vscode.workspace.workspaceFolders;
 
     setup(() => {
         originalGetConfiguration = vscode.workspace.getConfiguration;
-        originalWorkspaceFolders = vscode.workspace.workspaceFolders;
+        // The extension host opens an empty window. workspaceFolders is read-only.
+        assert.strictEqual(vscode.workspace.workspaceFolders?.length ?? 0, 0);
 
         const configStub = {
             get<T>(key: string, defaultValue?: T): T {
@@ -30,12 +30,10 @@ suite('policyEngine allow-once', () => {
         };
 
         (vscode.workspace as any).getConfiguration = () => configStub;
-        (vscode.workspace as any).workspaceFolders = undefined;
     });
 
     teardown(() => {
         (vscode.workspace as any).getConfiguration = originalGetConfiguration;
-        (vscode.workspace as any).workspaceFolders = originalWorkspaceFolders;
     });
 
     test('does not consume allow-once on unrelated edits', async () => {

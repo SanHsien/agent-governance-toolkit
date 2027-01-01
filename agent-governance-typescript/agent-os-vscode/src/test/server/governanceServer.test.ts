@@ -8,6 +8,9 @@
 
 import * as assert from 'assert';
 import * as path from 'path';
+import { readFileSync } from 'fs';
+import { createServer } from 'net';
+import { once } from 'events';
 
 const EXTENSION_ROOT = path.resolve(__dirname, '..', '..', '..');
 import {
@@ -23,15 +26,39 @@ import {
 import { renderBrowserDashboard } from '../../server/browserTemplate';
 import { GovernanceServer } from '../../server/GovernanceServer';
 
+// Windows may reserve entire ranges of high ports. Let the OS choose a
+// loopback port, then make the production helper use its normal ten-port range.
+async function onOccupiedPort<T>(run: (port: number) => Promise<T>): Promise<T> {
+    const probe = createServer();
+    probe.listen(0, DEFAULT_HOST);
+    await once(probe, 'listening');
+    try {
+        const addr = probe.address();
+        assert.ok(addr && typeof addr !== 'string');
+        return await run(addr.port);
+    } finally {
+        await new Promise<void>((resolve, reject) => {
+            probe.close(err => err ? reject(err) : resolve());
+        });
+    }
+}
+
+async function freePort(): Promise<number> {
+    return onOccupiedPort(async port => port);
+}
+
 suite('GovernanceServer Helpers', () => {
-    test('isPortAvailable returns boolean', async () => {
-        const available = await isPortAvailable(49876, 'localhost');
-        assert.ok(typeof available === 'boolean');
+    test('isPortAvailable rejects a port already in use', async () => {
+        await onOccupiedPort(async port => {
+            assert.strictEqual(await isPortAvailable(port, DEFAULT_HOST), false);
+        });
     });
 
     test('findAvailablePort finds port in range', async () => {
-        const port = await findAvailablePort(49877, 'localhost');
-        assert.ok(port >= 49877 && port < 49887);
+        const start = await freePort();
+        const port = await findAvailablePort(start, DEFAULT_HOST);
+        assert.ok(port >= start && port < start + 10);
+        assert.strictEqual(await isPortAvailable(port, DEFAULT_HOST), true);
     });
 
     test('generateClientId produces unique prefixed IDs', () => {
@@ -78,12 +105,18 @@ suite('Server Security', () => {
         );
     });
 
-    test('SRI hash is not a placeholder', () => {
+    test('dashboard uses the local D3 source and no placeholder integrity values', () => {
         const html = renderBrowserDashboard(9845, 'test-token', 'test-nonce', EXTENSION_ROOT);
-        assert.ok(
-            !html.includes('PLACEHOLDER'),
-            'SRI hash should not be a placeholder value'
-        );
+        const d3 = readFileSync(path.join(EXTENSION_ROOT, 'assets/vendor/d3.v7.8.5.min.js'), 'utf8');
+        assert.ok(html.includes('<script nonce="test-nonce">' + d3 + '</script>'));
+        // The policy editor has an example input containing the word PLACEHOLDER.
+        // Check resource tags, not unrelated sample code in the script body.
+        for (const tag of html.match(/<(?:script|link)\b[^>]*>/gi) ?? []) {
+            assert.doesNotMatch(tag, /PLACEHOLDER/i);
+            if (/^<script\b/i.test(tag)) {
+                assert.doesNotMatch(tag, /\ssrc\s*=/i);
+            }
+        }
     });
 
     test('generateClientId uses crypto-strength randomness', () => {
@@ -229,12 +262,16 @@ suite('GovernanceServer Class', () => {
 
     test('start generates a session token and returns a port', async () => {
         const server = GovernanceServer.getInstance(mockSlo, mockTopo, mockAudit);
-        const port = await server.start(49890);
-        assert.ok(port >= 49890);
-        assert.ok(server.getSessionToken().length === 32);
-        assert.ok(server.getUrl().includes(String(port)));
-        assert.ok(server.getState().clients.length === 0);
-        await server.stop();
+        const start = await freePort();
+        try {
+            const port = await server.start(start);
+            assert.ok(port >= start && port < start + 10);
+            assert.ok(server.getSessionToken().length === 32);
+            assert.ok(server.getUrl().includes(String(port)));
+            assert.ok(server.getState().clients.length === 0);
+        } finally {
+            await server.stop();
+        }
     });
 });
 

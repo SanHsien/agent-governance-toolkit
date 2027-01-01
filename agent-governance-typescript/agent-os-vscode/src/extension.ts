@@ -5,8 +5,6 @@
  * 
  * Provides kernel-level safety for AI coding assistants.
  * Intercepts AI completions, enforces policies, and provides audit trails.
- * 
- * GA Release - v1.0.0
  */
 
 import * as vscode from 'vscode';
@@ -16,9 +14,7 @@ import * as crypto from 'crypto';
 import { PolicyEngine } from './policyEngine';
 import { CMVKClient, type CMVKResult, type ModelResult } from './cmvkClient';
 import { AuditLogger } from './auditLogger';
-import { AuditLogProvider } from './views/auditLogView';
 import { PoliciesProvider } from './views/policiesView';
-import { StatsProvider } from './views/statsView';
 import { StatusBarManager } from './statusBar';
 import { KernelDebuggerProvider, MemoryBrowserProvider } from './views/kernelDebuggerView';
 
@@ -55,12 +51,8 @@ import { GovernanceServer } from './server/GovernanceServer';
 
 // Export & Observability (Issue #39 - Shareable Reports)
 import { ReportGenerator, LocalStorageProvider, CredentialError } from './export';
-import { MetricsExporter } from './observability';
 
 // Backend Services
-import { createMockSLOBackend } from './mockBackend/MockSLOBackend';
-import { createMockTopologyBackend } from './mockBackend/MockTopologyBackend';
-import { createMockPolicyBackend } from './mockBackend/MockPolicyBackend';
 import { PolicyDataProvider } from './views/policyTypes';
 import { SLODataProvider } from './views/sloTypes';
 import { AgentTopologyDataProvider } from './views/topologyTypes';
@@ -118,15 +110,12 @@ export async function activate(context: vscode.ExtensionContext) {
 
         // Create tree data providers
         console.log('Creating tree data providers...');
-        const auditLogProvider = new AuditLogProvider(auditLogger);
         const policiesProvider = new PoliciesProvider(policyEngine);
-        const statsProvider = new StatsProvider(auditLogger);
         const kernelDebuggerProvider = new KernelDebuggerProvider();
         context.subscriptions.push(kernelDebuggerProvider);
         const memoryBrowserProvider = new MemoryBrowserProvider();
 
-        // Tree data providers are kept as data sources but no longer registered as views.
-        // The new SidebarProvider aggregates their data into a single webview.
+        // The sidebar reads audit and stats data directly from the shared logger.
 
         // Register governance visualization (Issue #39)
         const govConfig = vscode.workspace.getConfiguration('agentOS.governance');
@@ -169,7 +158,9 @@ export async function activate(context: vscode.ExtensionContext) {
         vscode.window.registerWebviewViewProvider(
             SidebarProvider.viewType,
             sidebarProvider,
-        )
+        ),
+        vscode.commands.registerCommand('agent-os.sidebar.focusNextSlot', () => sidebarProvider?.focusSlot(1)),
+        vscode.commands.registerCommand('agent-os.sidebar.focusPrevSlot', () => sidebarProvider?.focusSlot(-1)),
     );
 
     // Async: connect live providers in background (non-blocking)
@@ -306,9 +297,9 @@ export async function activate(context: vscode.ExtensionContext) {
         statusBar.update(!currentState);
     });
 
-    const showAuditLogCmd = vscode.commands.registerCommand('agent-os.showAuditLog', () => {
-        vscode.commands.executeCommand('agent-os.auditLog.focus');
-    });
+    const showAuditLogCmd = vscode.commands.registerCommand('agent-os.showAuditLog', () =>
+        vscode.commands.executeCommand('agent-os.showAuditDetail')
+    );
 
     const configurePolicyCmd = vscode.commands.registerCommand('agent-os.configurePolicy', async () => {
         await openPolicyConfiguration();
@@ -800,7 +791,7 @@ safe_query = "SELECT * FROM users WHERE id = ?"
         context.globalState.update('agent-os.welcomeShown', true);
     }
 
-    console.log('Agent OS extension activated - GA Release v1.0.0');
+    console.log('Agent OS extension activated - v' + context.extension.packageJSON.version);
     } catch (error) {
         console.error('Agent OS extension activation failed:', error);
         vscode.window.showErrorMessage(`Agent OS failed to activate: ${error}`);
@@ -919,7 +910,7 @@ async function reviewCodeWithCMVK(code: string, language: string): Promise<void>
         try {
             const result = await cmvkClient.reviewCode(code, language, models);
             
-            if (token.isCancellationRequested) return;
+            if (token.isCancellationRequested) {return;}
 
             // Show results in a panel
             const panel = vscode.window.createWebviewPanel(
@@ -950,19 +941,19 @@ async function reviewCodeWithCMVK(code: string, language: string): Promise<void>
 }
 
 function isValidCMVKResult(value: unknown): value is CMVKResult {
-    if (typeof value !== 'object' || value === null) return false;
+    if (typeof value !== 'object' || value === null) {return false;}
     const v = value as Record<string, unknown>;
-    if (typeof v.consensus !== 'number' || !Number.isFinite(v.consensus)) return false;
-    if (!Array.isArray(v.modelResults)) return false;
+    if (typeof v.consensus !== 'number' || !Number.isFinite(v.consensus)) {return false;}
+    if (!Array.isArray(v.modelResults)) {return false;}
     for (const m of v.modelResults) {
-        if (typeof m !== 'object' || m === null) return false;
+        if (typeof m !== 'object' || m === null) {return false;}
         const mr = m as Record<string, unknown>;
-        if (typeof mr.passed !== 'boolean') return false;
-        if (typeof mr.model !== 'string') return false;
-        if (typeof mr.summary !== 'string') return false;
+        if (typeof mr.passed !== 'boolean') {return false;}
+        if (typeof mr.model !== 'string') {return false;}
+        if (typeof mr.summary !== 'string') {return false;}
     }
-    if (!Array.isArray(v.issues)) return false;
-    if (v.recommendations !== undefined && typeof v.recommendations !== 'string') return false;
+    if (!Array.isArray(v.issues)) {return false;}
+    if (v.recommendations !== undefined && typeof v.recommendations !== 'string') {return false;}
     return true;
 }
 

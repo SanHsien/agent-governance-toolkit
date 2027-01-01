@@ -273,7 +273,7 @@ export class PolicyEngine {
      */
     private loadCustomRules(): void {
         const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
-        if (!workspaceFolder) return;
+        if (!workspaceFolder) {return;}
 
         const configPath = vscode.Uri.joinPath(workspaceFolder.uri, '.vscode', 'agent-os.json');
         

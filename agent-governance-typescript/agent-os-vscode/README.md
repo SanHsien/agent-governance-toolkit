@@ -4,8 +4,6 @@
 
 **Kernel-level safety for AI coding assistants.**
 
-![Agent OS Banner](images/banner.png)
-
 ## The Problem
 
 AI coding assistants (GitHub Copilot, Cursor, Claude) generate code without safety guarantees. They can suggest:
@@ -108,9 +106,10 @@ The extension automatically detects and starts [agent-failsafe](https://pypi.org
 
 ## Quick Start
 
-1. Install from VS Code Marketplace
-2. Run **"Agent OS: Getting Started"** from command palette
-3. Start coding - Agent OS protects you automatically
+1. Build the local VSIX from the Windows fork using the instructions below.
+2. For an isolated test, choose **Extensions: Install from VSIX…** in a disposable VS Code profile with a separate extensions directory. Verify the ID `sanhsien-local.agent-os-vscode`. This private build is unsigned and has no Marketplace listing.
+3. Open **Agent OS: Show Audit Log**. In the sidebar, use Ctrl+Shift+Down or Ctrl+Shift+Up to move between panels. A blank profile can show an empty log. No account or paid API is needed for this check.
+4. Uninstall the local ID from that test profile when finished. Backend connectivity and enforcement for individual integrations require separate verification.
 
 ```
 ⚠️  Agent OS Warning
@@ -244,16 +243,26 @@ See [SECURITY.md](SECURITY.md) for the full server security model and threat ana
 ## Requirements
 
 - VS Code 1.85.0 or later
-- Node.js 22 or later for this fork's build and packaging tools. This does not change the minimum VS Code version.
+- Python 3.10+ for the SDK and the Windows packaging helper
+- Git, Node.js 22+ and npm for local builds
 
-From `agent-governance-typescript/agent-os-vscode` on Windows, run `npm install --ignore-scripts --package-lock=false` followed by `npm run compile` and `npm run lint`. The extension has its own manifest, separate from the SDK lockfile. The full `npm test` command can download and start VS Code.
+## Local Windows build
 
-The original scoped npm package name is preserved. The VSIX packaging tool rejects that name. A successful local build does not produce a published extension.
-- Python 3.10+ (for Agent OS SDK)
+In a checkout of the SanHsien fork, open PowerShell in `agent-governance-typescript/agent-os-vscode`. Use a fresh output path outside the repository.
+
+```powershell
+npm install --ignore-scripts --package-lock=false
+npm test
+npm run package -- --out "$env:TEMP\agent-os-vscode-local-5.0.0.vsix"
+```
+
+Tests compile both TypeScript projects, run ESLint and start VS Code with temporary user data and extensions. Set `$env:VSCODE_TEST_EXECUTABLE_PATH` to a trusted `Code.exe` to reuse a local copy. Otherwise the runner downloads VS Code.
+
+The packaging command stages tracked inputs in a temporary directory. It preserves the source npm name `@microsoft/agent-os-vscode` and changes the ID only inside the local package. Check for `Verified sanhsien-local.agent-os-vscode`. Existing output files are protected. If a build stops, fix the reported error and retry with an unused filename.
 
 ## Contributing
 
-We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md).
+See the [fork development guide](https://github.com/SanHsien/agent-governance-toolkit/blob/main/docs/fork/DEVELOPMENT.md).
 
 ## License
 

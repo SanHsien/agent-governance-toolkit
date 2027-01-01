@@ -154,7 +154,7 @@ export class EnterpriseAuthProvider {
                 placeHolder: 'Select authentication provider'
             });
             
-            if (!selected) return undefined;
+            if (!selected) {return undefined;}
             return this.signIn(selected.id);
         }
 

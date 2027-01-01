@@ -210,8 +210,8 @@ export class AgentOSCompletionProvider implements vscode.CompletionItemProvider 
     provideCompletionItems(
         document: vscode.TextDocument,
         position: vscode.Position,
-        token: vscode.CancellationToken,
-        context: vscode.CompletionContext
+        _token: vscode.CancellationToken,
+        _context: vscode.CompletionContext
     ): vscode.ProviderResult<vscode.CompletionItem[] | vscode.CompletionList> {
         const linePrefix = document.lineAt(position).text.substring(0, position.character);
         const language = document.languageId;
@@ -340,7 +340,7 @@ export class AgentOSCompletionProvider implements vscode.CompletionItemProvider 
 
     resolveCompletionItem(
         item: vscode.CompletionItem,
-        token: vscode.CancellationToken
+        _token: vscode.CancellationToken
     ): vscode.ProviderResult<vscode.CompletionItem> {
         return item;
     }
@@ -389,7 +389,7 @@ export class AgentOSHoverProvider implements vscode.HoverProvider {
     provideHover(
         document: vscode.TextDocument,
         position: vscode.Position,
-        token: vscode.CancellationToken
+        _token: vscode.CancellationToken
     ): vscode.ProviderResult<vscode.Hover> {
         const wordRange = document.getWordRangeAtPosition(position);
         if (!wordRange) {

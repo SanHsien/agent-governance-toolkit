@@ -2,7 +2,7 @@
 // Licensed under the MIT License.
 import * as assert from 'assert';
 import { GovernanceEventBus } from '../../webviews/sidebar/governanceEventBus';
-import type { GovernanceEvent, SidebarState, SlotConfig } from '../../webviews/sidebar/types';
+import type { GovernanceEvent, SidebarState } from '../../webviews/sidebar/types';
 import { DEFAULT_SLOTS } from '../../webviews/sidebar/types';
 
 function makeState(): SidebarState {

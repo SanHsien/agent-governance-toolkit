@@ -440,14 +440,14 @@
       {
         "id": "agent-os-getting-started",
         "title": "Getting Started with Agent OS",
-        "description": "Learn how to protect your AI coding workflows with kernel-level safety",
+        "description": "Review your policies, run a sample agent and check its activity.",
         "steps": [
           {
             "id": "understand",
             "title": "Understand Agent OS",
-            "description": "Agent OS provides kernel-level safety for AI agents. Unlike prompt-based safety, violations are blocked at execution time.\n[Learn More](https://github.com/microsoft/agent-governance-toolkit)",
+            "description": "See how policy checks apply to actions that use Agent OS.\n[Learn More](https://github.com/microsoft/agent-governance-toolkit)",
             "media": {
-              "markdown": "Agent OS intercepts AI actions before execution and checks them against your policies."
+              "markdown": "walkthroughs/understand.md"
             }
           },
           {
@@ -455,15 +455,15 @@
             "title": "Configure Policies",
             "description": "Set up safety policies for your project.\n[Open Policy Editor](command:agent-os.openPolicyEditor)",
             "media": {
-              "markdown": "Policies define what actions are allowed. Start with our templates or create custom rules."
+              "markdown": "walkthroughs/configure-policies.md"
             }
           },
           {
             "id": "first-agent",
             "title": "Create Your First Agent",
-            "description": "Build a governed agent with safety guarantees.\n[Create Agent](command:agent-os.createFirstAgent)",
+            "description": "Try a sample agent with a policy.\n[Create Agent](command:agent-os.createFirstAgent)",
             "media": {
-              "markdown": "Your first agent will be protected by Agent OS with full policy enforcement."
+              "markdown": "walkthroughs/first-agent.md"
             }
           },
           {
@@ -471,7 +471,7 @@
             "title": "Monitor Safety",
             "description": "View the metrics dashboard to monitor policy enforcement.\n[Open Dashboard](command:agent-os.showMetrics)",
             "media": {
-              "markdown": "Track blocked operations, warnings, and compliance status in real-time."
+              "markdown": "walkthroughs/view-metrics.md"
             }
           }
         ]
@@ -498,15 +498,15 @@
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
-    "compile": "tsc -p ./ && npm run build:webviews",
+    "compile": "tsc -p ./ && tsc -p tsconfig.webview.json && npm run build:webviews",
     "build:css": "npx tailwindcss -i src/webviews/shared/index.css -o out/webviews/index.css",
     "build:webviews": "npm run build:css && node esbuild.webview.mjs",
     "watch": "tsc -watch -p ./",
     "watch:webviews": "node esbuild.webview.mjs --watch",
     "pretest": "npm run compile && npm run lint",
-    "lint": "eslint src --ext ts",
+    "lint": "eslint src --ext ts --max-warnings=0",
     "test": "node ./out/test/runTest.js",
-    "package": "vsce package",
+    "package": "python ../../tools/package_vscode.py",
     "publish": "vsce publish"
   },
   "devDependencies": {

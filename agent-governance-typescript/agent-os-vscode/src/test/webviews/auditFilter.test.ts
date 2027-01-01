@@ -36,7 +36,7 @@ function filterEntries(
 
 /** Mock CSV escape matching extension.ts */
 function escapeCSV(value: string | undefined): string {
-    if (!value) return '';
+    if (!value) {return '';}
     return value.replace(/,/g, ';');
 }
 

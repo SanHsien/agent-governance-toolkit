@@ -1735,3 +1735,9 @@ Dependabot #411 至 #417 涉及 `js-yaml`。五個 CLI 既有的覆寫升到 4.3
 #418、#419 涉及 Copilot 測試工具。只替 `@jest/reporters`、`jest-config` 和 `jest-runtime` 指定 `glob` 15.0.14。配套使用 `minimatch` 11.0.26，維持 `@isaacs/nonrecursive-glob-match` 1.1.13，並更新兩條 `semver` 至 6.3.2 與 7.8.6。`test-exclude` 仍需 `glob` 7.2.3 與 `minimatch` 3.1.5 的函式介面，保留範圍限定的例外，以 `jest --coverage` 驗證。
 
 上層依賴原生接受修補版、乾淨安裝和覆蓋率測試通過後，移除對應覆寫。詳見 [Windows 驗證](../../REVIEW.md)。
+
+## 2027-01-02 Windows 的 VS Code 本機封裝
+
+- 原始識別碼 `@microsoft/agent-os-vscode` 受依賴混淆檢查保護，直接交給 `vsce` 又會被拒絕。僅在暫存區改用 `sanhsien-local.agent-os-vscode`，移除發行指令，保留版本、作者、來源和 MIT 授權。本機封裝不安裝、不上架。
+- 感謝 Microsoft 的 [Agent Governance Toolkit](https://github.com/microsoft/agent-governance-toolkit) 與 [VS Code](https://github.com/microsoft/vscode)（MIT）。沿用外掛與 [VS Code 導覽媒體的相對路徑規則](https://github.com/microsoft/vscode/blob/main/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStartedService.ts)，另寫四份 Markdown、建置工具及驗證。採用 [vscode-test](https://github.com/microsoft/vscode-test)（MIT）的下載函式，測試以獨立使用者資料和外掛目錄啟動 VS Code，保留預設安全設定。
+- 側欄改版後沿用共用記錄器。移除兩個未顯示卻持續更新的舊樹狀檢視，接回面板焦點指令與新的稽核分頁。空白測試視窗不改寫唯讀的工作區屬性。Windows 連接埠測試請系統選擇可用埠，再驗證占用及搜尋行為。

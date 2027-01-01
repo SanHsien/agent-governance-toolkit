@@ -58,6 +58,18 @@ AGT does not try to win that fight inside the prompt. Every tool call, message s
 
 ---
 
+## Build the VS Code extension on Windows
+
+Open PowerShell at the repository root with Git, Python 3.10+, Node.js 22+ and npm available. The first build needs registry access.
+
+```powershell
+python tools\package_vscode.py --out "$env:TEMP\agent-os-vscode-local-5.0.0.vsix"
+```
+
+Look for `Verified sanhsien-local.agent-os-vscode` after the archive checks. Pick an unused path outside the checkout for each build. The helper preserves existing files and leaves VS Code unchanged.
+
+This local VSIX is unsigned and has no Marketplace listing. To try it, use separate VS Code user data and extension directories, choose **Extensions: Install from VSIX…**, verify the ID `sanhsien-local.agent-os-vscode` and run **Agent OS: Show Audit Log**. An empty log is normal in a clean profile. Uninstall from that same environment after testing. [Build, test and recovery instructions](agent-governance-typescript/agent-os-vscode/README.md#local-windows-build)
+
 ## Quick Start
 
 **Prerequisites:** Python 3.11+
